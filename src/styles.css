@@ -1,0 +1,72 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+@import "@fontsource/atkinson-hyperlegible/400.css";
+@import "@fontsource/atkinson-hyperlegible/700.css";
+@import "@fontsource/opendyslexic/400.css";
+@import "@fontsource/opendyslexic/700.css";
+
+@theme {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --color-canvas: #0a0a0a;
+  --color-panel: #121212;
+  --color-elevated: #181818;
+  --color-hover: #1f1f22;
+  --color-line: #27272a;
+  --color-muted: #9ca3af;
+  --color-faint: #6b7280;
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    @apply bg-canvas text-white font-sans text-[13px] leading-5 antialiased;
+    color-scheme: dark;
+  }
+  ::selection { background: #ffffff; color: #000000; }
+  * { scrollbar-width: thin; scrollbar-color: #27272a transparent; }
+  input[type="radio"] { accent-color: #ffffff; }
+}
+
+/* Easter egg: typ "cutiepromax" in de zoekbalk. Zelfde layout, alles roze. */
+html.cutie {
+  --color-canvas: #1a0b14;
+  --color-panel: #24101c;
+  --color-elevated: #2e1424;
+  --color-hover: #3a1a2e;
+  --color-line: #5a2a45;
+  --color-muted: #f0a6cb;
+  --color-faint: #c27a9f;
+  --color-white: #ffd6eb;
+  --color-black: #3d0a26;
+  --color-zinc-200: #ffc2e0;
+  --color-zinc-400: #f08cc0;
+  --color-zinc-500: #e0609f;
+}
+html.cutie body { background-image: radial-gradient(circle at 85% 0%, #ff4fa31f, transparent 45%); }
+html.cutie ::selection { background: #ff7ab8; color: #3d0a26; }
+html.cutie * { scrollbar-color: #5a2a45 transparent; }
+html.cutie input[type="checkbox"] { accent-color: #ff7ab8; }
+
+/* Toegankelijkheid: leesbaar lettertype en ruimere spatiëring voor de hele app. */
+html.font-atkinson { --font-sans: "Atkinson Hyperlegible", "Geist Variable", ui-sans-serif, system-ui, sans-serif; }
+html.font-dyslexic { --font-sans: "OpenDyslexic", "Geist Variable", ui-sans-serif, system-ui, sans-serif; }
+html.wide-spacing body { letter-spacing: 0.03em; word-spacing: 0.12em; }
+html.wide-spacing p, html.wide-spacing li { line-height: 1.75; }
+
+/* Rondleiding: het licht schuift naar het volgende element, de kaart komt zacht in beeld. */
+.tour-hole { transition: top .35s cubic-bezier(.4, 0, .2, 1), left .35s cubic-bezier(.4, 0, .2, 1), width .35s cubic-bezier(.4, 0, .2, 1), height .35s cubic-bezier(.4, 0, .2, 1); }
+.tour-card { animation: tour-in .25s cubic-bezier(.4, 0, .2, 1) both; }
+@keyframes tour-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .tour-hole { transition: none; }
+  .tour-card { animation: none; }
+}
+
+/* Arabisch (rtl): pijlen wijzen de leesrichting op. Lettertype: Geist heeft geen Arabisch, dus het systeemlettertype. */
+[dir="rtl"] .lucide-arrow-left, [dir="rtl"] .lucide-arrow-right,
+[dir="rtl"] .lucide-chevron-left, [dir="rtl"] .lucide-chevron-right { transform: scaleX(-1); }
+[dir="rtl"] select { background-position: left 8px center; }
+html[lang="ar"] { --font-sans: "Geist Variable", "Segoe UI", "Geeza Pro", "Noto Sans Arabic", Tahoma, ui-sans-serif, system-ui, sans-serif; }
+html[lang="ar"] body { line-height: 1.6; }

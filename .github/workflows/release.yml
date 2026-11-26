@@ -1,0 +1,59 @@
+# Bouwt de app voor macOS en Windows en zet de installers op een GitHub Release.
+# Gebruik: maak een tag (bv. v0.1.0) en push die, of start de workflow handmatig.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS (Apple Silicon)
+            os: macos-latest
+            args: "--target aarch64-apple-darwin --features metal"
+            rust_targets: "aarch64-apple-darwin"
+          - name: macOS (Intel)
+            os: macos-15-intel
+            args: "--target x86_64-apple-darwin --features metal"
+            rust_targets: "x86_64-apple-darwin"
+          - name: Windows (standaard, werkt overal)
+            os: windows-latest
+            args: ""
+            rust_targets: ""
+    runs-on: ${{ matrix.os }}
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_targets }}
+
+      - uses: swatinem/rust-cache@v2
+
+      # whisper.cpp wordt met CMake gebouwd; die staat op de runners al geïnstalleerd.
+      - run: npm ci
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: "Observer ${{ github.ref_name }}"
+          releaseBody: "Download het installatiebestand voor jouw systeem. Zie de readme voor de installatie-uitleg."
+          releaseDraft: true
+          prerelease: false
+          args: ${{ matrix.args }}

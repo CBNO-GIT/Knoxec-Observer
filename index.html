@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Observer</title>
+    <style>
+      html, body { margin: 0; background: #000; }
+
+      /* Opstartanimatie: het logo bouwt zich op, in dezelfde stijl als de intro van knoxec.be.
+         Alles is CSS, zodat het meteen loopt; src/splash.ts laat het verdwijnen zodra de app klaar is. */
+      #splash {
+        position: fixed; inset: 0; z-index: 9999; overflow: hidden;
+        display: grid; place-items: center; background: #000;
+        --ease: cubic-bezier(.4, 0, .2, 1);
+        --wipe: cubic-bezier(.45, 0, .25, 1);
+      }
+      #splash img { display: block; user-select: none; -webkit-user-drag: none; }
+
+      /* Plustekens die langzaam naar beneden drijven, naar de randen toe vervaagd. */
+      .sp-plus {
+        position: absolute; inset: 0; overflow: hidden; pointer-events: none; opacity: 0;
+        -webkit-mask: radial-gradient(60% 60% at 50% 50%, #000, transparent);
+        mask: radial-gradient(60% 60% at 50% 50%, #000, transparent);
+        animation: sp-in 1.2s ease-out .1s forwards;
+      }
+      .sp-plus::before, .sp-plus::after {
+        content: ""; position: absolute; left: 0; right: 0; top: -72px; bottom: 0;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cpath d='M36 31v10M31 36h10' stroke='%23fff' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 72px 72px repeat;
+        animation: sp-drift 10s linear infinite;
+      }
+      .sp-plus::before { opacity: .3; }
+      .sp-plus::after { opacity: .16; background-position: 36px 36px; animation: sp-drift 10s linear infinite, sp-twinkle 5s ease-in-out infinite; }
+
+      .sp-glow {
+        position: absolute; inset: 0; opacity: 0; pointer-events: none;
+        background: radial-gradient(40% 50% at 60% 50%, rgba(255, 255, 255, .13), transparent 72%);
+        animation: sp-glow 2.4s ease-out forwards;
+      }
+
+      /* Het logo staat op dezelfde plek als in de oorspronkelijke afbeelding (2000 px = 50em). */
+      .sp-logo { position: relative; width: 50em; height: 50em; font-size: min(1.88vh, 1.88vw); }
+      .sp-logo > * { position: absolute; }
+      .sp-title { left: 14.25em; top: 7.8em; width: 21.6em; height: 2.425em; opacity: 0; animation: sp-title .9s var(--ease) 1.3s forwards; }
+      .sp-tag { left: 14.575em; top: 37.65em; width: 20.85em; height: .975em; opacity: 0; animation: sp-rise .6s var(--ease) 1.75s forwards; }
+      .sp-pattern { left: 11.375em; top: 15.725em; width: 7.75em; height: 18.025em; }
+      .sp-head { left: 28.6em; top: 17.325em; width: 15.4em; height: 15.35em; }
+      .sp-bar {
+        left: 23.85em; top: 15.375em; width: .775em; height: 19.1em; background: #fff;
+        transform: scaleY(0); transform-origin: 50% 0; animation: sp-bar .7s var(--ease) .6s forwards;
+      }
+      .sp-clip { width: 100%; height: 100%; clip-path: inset(0 0 100% 0); }
+      .sp-clip img { width: 100%; height: 100%; }
+      .sp-scan {
+        position: absolute; left: -1.4em; right: -1.4em; top: 0; height: 2px; margin-top: -1px; border-radius: 1px;
+        opacity: 0; background: #fff;
+        box-shadow: 0 0 14px 2px rgba(255, 255, 255, .8), 0 0 44px 8px rgba(255, 255, 255, .35);
+      }
+      .sp-pattern .sp-clip { animation: sp-wipe .8s var(--wipe) .2s forwards; }
+      .sp-pattern .sp-scan { animation: sp-line-p .8s var(--wipe) .2s forwards, sp-line-fade .8s linear .2s forwards; }
+      .sp-head .sp-clip { animation: sp-wipe 1s var(--wipe) .9s forwards; }
+      .sp-head .sp-scan { animation: sp-line-h 1s var(--wipe) .9s forwards, sp-line-fade 1s linear .9s forwards; }
+      .sp-head .sp-clip img { animation: sp-pulse .7s ease-out 1.95s; }
+
+      /* Weggaan: alles vervaagt en het logo komt een klein beetje naar voren. */
+      #splash.hide { animation: sp-exit .55s var(--ease) forwards; pointer-events: none; }
+      #splash.hide .sp-logo { animation: sp-lift .55s var(--ease) forwards; }
+      #splash.fast, #splash.fast .sp-logo { animation-duration: .25s; }
+      /* Overgeslagen terwijl de app nog laadt: meteen het eindbeeld tonen. */
+      #splash.skip *, #splash.skip *::before, #splash.skip *::after { animation-delay: 0s !important; animation-duration: .01s !important; }
+
+      @media (prefers-reduced-motion: reduce) {
+        #splash *, #splash *::before, #splash *::after { animation-delay: 0s !important; animation-duration: .01s !important; animation-iteration-count: 1 !important; }
+        .sp-scan { display: none; }
+      }
+
+      @keyframes sp-in { to { opacity: 1; } }
+      @keyframes sp-drift { to { transform: translateY(72px); } }
+      @keyframes sp-twinkle { 50% { opacity: .05; } }
+      @keyframes sp-glow { 0% { opacity: 0; } 70% { opacity: .75; } 80% { opacity: 1; } 100% { opacity: .7; } }
+      @keyframes sp-wipe { to { clip-path: inset(0 0 0 0); } }
+      @keyframes sp-bar { to { transform: scaleY(1); } }
+      @keyframes sp-line-p { to { transform: translateY(18.025em); } }
+      @keyframes sp-line-h { to { transform: translateY(15.35em); } }
+      @keyframes sp-line-fade { 0% { opacity: 0; } 12% { opacity: 1; } 82% { opacity: 1; } 100% { opacity: 0; } }
+      @keyframes sp-pulse { 40% { filter: drop-shadow(0 0 16px rgba(255, 255, 255, .75)); } }
+      @keyframes sp-title { from { opacity: 0; letter-spacing: 0; transform: translateY(.6em) scale(.97); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+      @keyframes sp-rise { from { opacity: 0; transform: translateY(.5em); } to { opacity: .9; transform: none; } }
+      @keyframes sp-exit { to { opacity: 0; visibility: hidden; } }
+      @keyframes sp-lift { to { transform: scale(1.05); } }
+    </style>
+  </head>
+  <body>
+    <div id="splash" aria-hidden="true">
+      <div class="sp-plus"></div>
+      <div class="sp-glow"></div>
+      <div class="sp-logo">
+        <img class="sp-title" src="/splash/title.png" alt="" decoding="sync" fetchpriority="high" />
+        <div class="sp-pattern">
+          <div class="sp-clip"><img src="/splash/pattern.png" alt="" decoding="sync" fetchpriority="high" /></div>
+          <span class="sp-scan"></span>
+        </div>
+        <span class="sp-bar"></span>
+        <div class="sp-head">
+          <div class="sp-clip"><img src="/splash/head.png" alt="" decoding="sync" fetchpriority="high" /></div>
+          <span class="sp-scan"></span>
+        </div>
+        <img class="sp-tag" src="/splash/tag.png" alt="" decoding="sync" />
+      </div>
+    </div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

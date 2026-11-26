@@ -1,0 +1,33 @@
+[package]
+name = "observer"
+version = "0.2.0"
+edition = "2021"
+authors = ["Ilias Belkhou"]
+license = "Apache-2.0"
+description = "Lokale les-transcriptie en leerstof-generator"
+
+[lib]
+name = "observer_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.7.6", features = [] }
+
+[dependencies]
+rand = "0.10.4"
+scribe_core = { version = "0.2.0", path = "../core", features = ["whisper"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+tauri = { version = "2.12.7", features = [] }
+tauri-plugin-dialog = "2.8.4"
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "fs", "time"] }
+
+
+[features]
+# Mac-build: cargo tauri build --features metal
+metal = ["scribe_core/metal"]
+# Windows-build met GPU-versnelling (vereist Vulkan-drivers op de laptop van de gebruiker)
+vulkan = ["scribe_core/vulkan"]
+
+[dev-dependencies]
+tempfile = "3.27.0"

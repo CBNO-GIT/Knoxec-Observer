@@ -1,0 +1,7 @@
+[workspace]
+resolver = "2"
+members = ["core", "src-tauri"]
+
+# Minder debug-info voor afhankelijkheden: veel kleinere target-map, snellere builds.
+[profile.dev.package."*"]
+debug = false
