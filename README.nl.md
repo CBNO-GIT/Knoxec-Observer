@@ -8,7 +8,7 @@ Gemaakt door Ilias Belkhou (CBNO, Knoxec).
 
 Observer zet een les, vergadering of interview om in een transcript en maakt er leerstof van: een samenvatting, kernbegrippen, oefenvragen en kaartjes om te herhalen. Alles draait op je eigen laptop. Whisper (whisper.cpp) doet de spraakherkenning, Ollama het taalmodel en Typst de PDF. Er gaat geen audio of tekst naar de cloud.
 
-Werkt op Windows en macOS, in het Nederlands, Engels, Frans, Duits en Arabisch.
+Werkt op Windows, macOS en Linux, in het Nederlands, Engels, Frans, Duits en Arabisch.
 
 ![Live opnemen: Observer schrijft de les uit terwijl ze bezig is](docs/images/nl-live.png)
 
@@ -16,7 +16,7 @@ Werkt op Windows en macOS, in het Nederlands, Engels, Frans, Duits en Arabisch.
 
 **[Download Observer (nieuwste versie)](https://github.com/CBNO-GIT/Knoxec-Observer/releases/latest)**
 
-Je hebt nodig: Windows 10 of 11, of macOS 12 of nieuwer, minstens 8 GB werkgeheugen en ongeveer 5 GB vrije ruimte. Voor de installatie heb je één keer internet nodig, daarna werkt alles offline.
+Je hebt nodig: Windows 10 of 11, macOS 12 of nieuwer, of Linux (bv. Ubuntu 22.04 of nieuwer), minstens 8 GB werkgeheugen en ongeveer 5 GB vrije ruimte. Voor de installatie heb je één keer internet nodig, daarna werkt alles offline.
 
 ### Windows
 
@@ -29,6 +29,14 @@ Je hebt nodig: Windows 10 of 11, of macOS 12 of nieuwer, minstens 8 GB werkgeheu
 1. Klik op de downloadlink hierboven. Kies onder "Assets" het bestand dat eindigt op `aarch64.dmg` als je Mac een Apple-chip heeft (M1 of nieuwer), of `x64.dmg` voor een oudere Mac met Intel. Twijfel je? Klik op het Apple-logo linksboven en kies "Over deze Mac".
 2. Open het `.dmg`-bestand en sleep Observer naar de map Programma's.
 3. Open Observer de eerste keer met een rechtermuisklik op de app en kies "Open". Lukt dat niet, ga dan naar Systeeminstellingen > Privacy en beveiliging en klik onderaan op "Toch openen".
+
+### Linux
+
+1. Klik op de downloadlink hierboven. Kies onder "Assets" het bestand dat eindigt op `.AppImage` (werkt op bijna elke Linux) of `.deb` (Ubuntu, Debian, Linux Mint).
+2. AppImage: klik er met rechts op, kies Eigenschappen > Rechten en vink "Uitvoeren als programma" aan. Daarna dubbelklik je erop. Een `.deb` open je met Software installeren, of met `sudo apt install ./Observer_*.deb`.
+3. Installeer Ollama zelf, want de wizard kan dat op Linux niet: `curl -fsSL https://ollama.com/install.sh | sh`.
+
+Op Linux werken voorlezen en systeemgeluid opnemen niet. Versleuteld bewaren vraagt een sleutelbos (GNOME Keyring of KWallet), wat op de meeste desktops al aanstaat.
 
 ### De eerste keer openen
 

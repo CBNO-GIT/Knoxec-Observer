@@ -1,4 +1,4 @@
-# Bouwt de app voor macOS en Windows en zet de installers op een GitHub Release.
+# Bouwt de app voor macOS, Windows en Linux en zet de installers op een GitHub Release.
 # Gebruik: maak een tag (bv. v0.1.0) en push die, of start de workflow handmatig.
 name: Release
 
@@ -28,6 +28,11 @@ jobs:
             os: windows-latest
             args: ""
             rust_targets: ""
+          # Ubuntu 22.04: een AppImage die daarop gebouwd is, draait ook op de meeste nieuwere Linux-versies.
+          - name: Linux (AppImage en .deb)
+            os: ubuntu-22.04
+            args: ""
+            rust_targets: ""
     runs-on: ${{ matrix.os }}
     name: ${{ matrix.name }}
     steps:
@@ -44,6 +49,10 @@ jobs:
 
       - uses: swatinem/rust-cache@v2
 
+      - name: Linux-pakketten
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libasound2-dev libdbus-1-dev libxdo-dev libssl-dev pkg-config cmake clang
+
       # whisper.cpp wordt met CMake gebouwd; die staat op de runners al geïnstalleerd.
       - run: npm ci
 
@@ -53,7 +62,7 @@ jobs:
         with:
           tagName: ${{ github.ref_name }}
           releaseName: "Observer ${{ github.ref_name }}"
-          releaseBody: "Download het installatiebestand voor jouw systeem. Zie de readme voor de installatie-uitleg."
+          releaseBody: "Download het installatiebestand voor jouw systeem: x64-setup.exe voor Windows, aarch64.dmg (Apple-chip) of x64.dmg (Intel) voor Mac, .AppImage of .deb voor Linux. Zie de readme voor de installatie-uitleg."
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}

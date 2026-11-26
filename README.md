@@ -8,7 +8,7 @@ Made by Ilias Belkhou (CBNO, Knoxec).
 
 Observer turns a lesson, meeting or interview into a transcript and then into study notes: a summary, key terms, practice questions and flashcards to review. Everything runs on your own laptop. Whisper (whisper.cpp) does the speech recognition, Ollama runs the language model and Typst makes the PDF. No audio or text goes to the cloud.
 
-Works on Windows and macOS, in English, Dutch, French, German and Arabic.
+Works on Windows, macOS and Linux, in English, Dutch, French, German and Arabic.
 
 ![Record live: Observer writes out the lesson while it happens](docs/images/en-live.png)
 
@@ -16,7 +16,7 @@ Works on Windows and macOS, in English, Dutch, French, German and Arabic.
 
 **[Download Observer (latest version)](https://github.com/CBNO-GIT/Knoxec-Observer/releases/latest)**
 
-You need Windows 10 or 11, or macOS 12 or newer, at least 8 GB of memory and about 5 GB of free space. You need internet once for the setup; after that everything works offline.
+You need Windows 10 or 11, macOS 12 or newer, or Linux (e.g. Ubuntu 22.04 or newer), at least 8 GB of memory and about 5 GB of free space. You need internet once for the setup; after that everything works offline.
 
 ### Windows
 
@@ -29,6 +29,14 @@ You need Windows 10 or 11, or macOS 12 or newer, at least 8 GB of memory and abo
 1. Click the download link above. Under "Assets", pick the file that ends in `aarch64.dmg` if your Mac has an Apple chip (M1 or newer), or `x64.dmg` for an older Mac with Intel. Not sure? Click the Apple logo in the top left and choose "About This Mac".
 2. Open the `.dmg` file and drag Observer to the Applications folder.
 3. The first time, right-click Observer and choose "Open". If that doesn't work, go to System Settings > Privacy & Security and click "Open Anyway" at the bottom.
+
+### Linux
+
+1. Click the download link above. Under "Assets", pick the file that ends in `.AppImage` (works on almost any Linux) or `.deb` (Ubuntu, Debian, Linux Mint).
+2. AppImage: right-click it, choose Properties > Permissions and tick "Allow executing file as program". Then double-click it. Open a `.deb` with your software installer, or run `sudo apt install ./Observer_*.deb`.
+3. Install Ollama yourself, because the wizard can't do that on Linux: `curl -fsSL https://ollama.com/install.sh | sh`.
+
+On Linux, read-aloud and recording system audio don't work. Encrypted storage needs a keyring (GNOME Keyring or KWallet), which most desktops already have running.
 
 ### Opening it for the first time
 
