@@ -1,118 +1,160 @@
 # Observer
 
-Gemaakt door Ilias Belkhou (CBNO, Knoxec).
+**English** | [Nederlands](README.nl.md)
 
-Observer zet een les, vergadering of interview om in een transcript en maakt er leerstof van: een samenvatting, kernbegrippen, oefenvragen en kaartjes om te herhalen. Alles draait op je eigen laptop. Whisper (whisper.cpp) doet de spraakherkenning, Ollama het taalmodel en Typst de PDF. Er gaat geen audio of tekst naar de cloud.
+![Observer](docs/images/banner.png)
 
-Werkt op Windows en macOS, in het Nederlands, Engels, Frans, Duits en Arabisch.
+Made by Ilias Belkhou (CBNO, Knoxec).
 
-## Waarom Observer?
+Observer turns a lesson, meeting or interview into a transcript and then into study notes: a summary, key terms, practice questions and flashcards to review. Everything runs on your own laptop. Whisper (whisper.cpp) does the speech recognition, Ollama runs the language model and Typst makes the PDF. No audio or text goes to the cloud.
 
-De naam komt van wat ik in de les zag. Veel studenten zaten er gewoon bij als observeerder: ze luisterden, maar er bleef weinig op papier. Ik wilde een assistent die ook observeert, maar er daarna iets bruikbaars van maakt.
+Works on Windows and macOS, in English, Dutch, French, German and Arabic.
 
-Het begon met een opmerking van een klasgenoot. Hij zei dat een Mac-app met een gewone interface voor een AI die meeluistert geld zou kosten. Ik bluffte dat ik zo'n app meteen zelf zou maken en aan de klas zou geven. Iedereen mag eten van de fruitboom die ik geplant heb.
+![Record live: Observer writes out the lesson while it happens](docs/images/en-live.png)
 
-Ik snap de frustratie ook van mezelf. Ik ben lui: ik wil een les eerst in mijn hoofd verwerken en achteraf rustig nalezen, zonder tijdens de les te noteren. Noteren is multitasken. Je schrijft mee terwijl je luistert en eigenlijk een vraag wilt stellen, en bij sommige vakken gaat de leerstof daar gewoon te snel voor.
+## Download and install
 
-Als student-ondernemer en eigenaar van het merk CBNO, met Knoxec als cybersecuritytak, wilde ik dat Observer in dezelfde huisstijl past. De app blijft wel gratis. Alles draait lokaal op je eigen laptop, zonder account en zonder abonnement.
+**[Download Observer (latest version)](https://github.com/CBNO-GIT/Knoxec-Observer/releases/latest)**
 
-## Wat Observer kan
+You need Windows 10 or 11, or macOS 12 or newer, at least 8 GB of memory and about 5 GB of free space. You need internet once for the setup; after that everything works offline.
 
-Opnemen en uitschrijven:
-- een opname of video uitschrijven (mp3, m4a, wav, flac, ogg, mp4, mkv, webm)
-- live meeluisteren tijdens de les, met een knop "Belangrijk" (sneltoets B) en "Wat heb ik gemist?" voor de laatste 5 minuten
-- systeemgeluid opnemen op Windows, bv. een les in Teams of Zoom
-- ruisonderdrukking, vaktermen per vak en sprekerherkenning (experimenteel)
-- de opname bewaren om ze later terug te beluisteren, versleuteld
+### Windows
 
-Studeren:
-- leerstof met samenvatting, kernbegrippen, uitleg per onderwerp en oefenvragen
-- dia's of een PDF bij een les voegen voor betere leerstof
-- eigen notities tijdens de les, die het taalmodel als leidraad gebruikt
-- flashcards, een quiz en dagelijks herhalen (spaced repetition)
-- per vak een studiegids met begrippenlijst en proefexamen
-- vragen stellen over al je lessen tegelijk, met bronvermelding en tijdstip
-- een leesweergave voor dyslexie (OpenDyslexic, Atkinson Hyperlegible) en voorlezen met de stemmen van je eigen computer
+1. Click the download link above. Scroll to "Assets" and click the file that ends in `x64-setup.exe`.
+2. Open the downloaded file. Do you see a blue window "Windows protected your PC"? Click "More info" and then "Run anyway". This happens because Observer doesn't have a paid certificate yet.
+3. Click "Next" until the setup is done. Observer is then in your Start menu and on your desktop.
 
-Exporteren en delen:
-- PDF, Word, Markdown, Anki-kaartjes, ondertitels (.srt) en tekst met tijden
-- sjablonen voor je eigen huisstijl, ook over te nemen uit een Word-document
-- delen met een klasgenoot op hetzelfde netwerk, versleuteld en zonder cloud
-- Notion en Todoist met je eigen sleutel, en een MCP-server zodat Claude Desktop je lessen kan lezen
-- een lessenrooster (ICS) dat het vak invult en meldt wanneer je les begint
+### Mac
 
-Observer past zich aan je rol aan: student, docent, werknemer, onderzoeker of journalist, content creator of iets anders. Een werknemer krijgt bv. notulen met beslissingen en actiepunten in plaats van oefenvragen.
+1. Click the download link above. Under "Assets", pick the file that ends in `aarch64.dmg` if your Mac has an Apple chip (M1 or newer), or `x64.dmg` for an older Mac with Intel. Not sure? Click the Apple logo in the top left and choose "About This Mac".
+2. Open the `.dmg` file and drag Observer to the Applications folder.
+3. The first time, right-click Observer and choose "Open". If that doesn't work, go to System Settings > Privacy & Security and click "Open Anyway" at the bottom.
 
-## Installeren
+### Opening it for the first time
 
-1. Download het installatiebestand bij Releases: `.exe` voor Windows, `.dmg` voor Mac.
-2. Open de app. De installatiewizard haalt op wat ontbreekt: het Whisper-model, Ollama en het taalmodel. Klik op "Alles installeren".
-3. Kies een opname of klik op "Live opnemen". Daarna maak je de leerstof, lees je ze na en exporteer je ze.
+Observer asks which language you want and what you'll use it for (student, teacher, employee ...). Then the setup wizard starts: click "Install everything". It downloads the speech model, Ollama and the language model. That's a few GB, so do it at home on Wi-Fi. If that isn't possible at school, copy the `models` folder from a classmate's app data and check it with the wizard.
 
-De app is niet ondertekend met een betaald certificaat, dus je besturingssysteem waarschuwt de eerste keer.
-- Windows: klik op "Meer informatie" en daarna op "Toch uitvoeren".
-- Mac: sleep de app naar Programma's, klik er met rechts op en kies "Open". Lukt dat niet, ga dan naar Systeeminstellingen > Privacy en beveiliging en klik op "Toch openen".
+A short tour then shows where everything is. Record a lesson with "Record live" or drag a recording into the window.
 
-Het eerste gebruik downloadt enkele GB aan modellen. Doe dat op een goed netwerk. Lukt dat niet op school, kopieer dan de map `models` uit de app-data van een klasgenoot en controleer met de wizard.
+### Updating
 
-Updaten: installeer de nieuwe versie gewoon over de oude heen. Je lessen en instellingen blijven bewaard.
+Download the new version and install it over the old one. Your lessons and settings are kept.
 
-## Voor ontwikkelaars
+## Why Observer?
 
-Vereisten: Node 20 of nieuwer, Rust (stable), CMake, LLVM (libclang) en een C++-compiler. Op Windows: Visual Studio Build Tools. Voor GPU op Windows: de Vulkan SDK.
+The name comes from what I saw in class. Many students just sat there as observers: they listened, but little ended up on paper. I wanted an assistant that observes too, but then turns it into something useful.
+
+It started with a remark from a classmate. He said that a Mac app with a normal interface for an AI that listens along would cost money. I bluffed that I'd build one myself right away and give it to the class. Everyone can eat from the fruit tree I planted.
+
+I get the frustration because I feel it myself. I'm lazy: I want to process a lesson in my head first and read it back calmly later, without taking notes during class. Taking notes is multitasking. You write while you listen and actually want to ask a question, and in some courses the material simply goes too fast for that.
+
+As a student entrepreneur and owner of the brand CBNO, with Knoxec as its cybersecurity branch, I wanted Observer to fit the same visual style. The app stays free, though. Everything runs locally on your own laptop, with no account and no subscription.
+
+## What Observer can do
+
+Recording and transcribing:
+- transcribe a recording or video (mp3, m4a, wav, flac, ogg, mp4, mkv, webm)
+- listen along live during class, with an "Important" button (shortcut B) and "What did I miss?" for the last 5 minutes
+- record system audio on Windows, e.g. a class in Teams or Zoom
+- noise reduction, technical terms per subject and speaker recognition (experimental)
+- keep the recording to listen back later, encrypted
+
+Studying:
+- study notes with a summary, key terms, an explanation per topic and practice questions
+- add slides or a PDF to a lesson for better notes
+- your own notes during class, which the language model uses as a guide
+- flashcards, a quiz and daily review (spaced repetition)
+- a study guide per subject with a glossary and a practice exam
+- ask questions about all your lessons at once, with sources and timestamps
+- a reading view for dyslexia (OpenDyslexic, Atkinson Hyperlegible) and read-aloud with your own computer's voices
+
+Exporting and sharing:
+- PDF, Word, Markdown, Anki cards, subtitles (.srt) and text with timestamps
+- templates for your own house style, which can also be taken from a Word document
+- share with a classmate on the same network, encrypted and without the cloud
+- Notion and Todoist with your own key, and an MCP server so Claude Desktop can read your lessons
+- a timetable (ICS) that fills in the subject and tells you when your lesson starts
+
+Observer adapts to your role: student, teacher, employee, researcher or journalist, content creator or something else. An employee gets meeting notes with decisions and action items instead of practice questions, for example.
+
+## What it looks like
+
+After the lesson, the local language model turns it into study notes: a summary, key terms, an explanation per topic and practice questions. You can read and edit everything.
+
+![Reviewing and editing study notes](docs/images/en-review.png)
+
+Practise with flashcards and a quiz, made from the key terms and practice questions.
+
+![Flashcards](docs/images/en-practice.png)
+
+Ask a question about all your lessons at once. The answer points to the lesson and the moment it came from.
+
+![Asking questions about your lessons](docs/images/en-ask.png)
+
+A study guide per subject with an overview, a glossary and a practice exam.
+
+![Study guide per subject](docs/images/en-subjects.png)
+
+A calm reading view, with a typeface for dyslexia and read-aloud using your own computer's voice.
+
+![Reading view](docs/images/en-read.png)
+
+## For developers
+
+Requirements: Node 20 or newer, Rust (stable), CMake, LLVM (libclang) and a C++ compiler. On Windows: Visual Studio Build Tools. For GPU on Windows: the Vulkan SDK.
 
 ```bash
 npm install
-npm run tauri dev -- --features vulkan     # ontwikkelen (Windows met GPU)
-npm run tauri build -- --features vulkan   # Windows-installer met GPU
-npm run tauri build                        # Windows-installer zonder GPU
-npm run tauri build -- --features metal    # Mac-installer met GPU
+npm run tauri dev -- --features vulkan     # develop (Windows with GPU)
+npm run tauri build -- --features vulkan   # Windows installer with GPU
+npm run tauri build                        # Windows installer without GPU
+npm run tauri build -- --features metal    # Mac installer with GPU
 cargo test -p scribe_core --features whisper
 cargo test -p observer
-python scripts/check-i18n.py               # controleert alle vertalingen
+python scripts/check-i18n.py               # checks all translations
 ```
 
-Op Windows faalt de Vulkan-build op een te lang pad als de build-map diep zit. Zet daarom een korte map: `setx CARGO_TARGET_DIR "A:\ot"` (of een andere korte map).
+On Windows the Vulkan build fails on a path that's too long if the build folder is deep. So set a short one: `setx CARGO_TARGET_DIR "A:\ot"` (or another short folder).
 
-### Structuur
+### Structure
 
-- `core/`: logica zonder interface, met tests. Downloads met controlesom, Whisper, live opnemen, Ollama, leerstof, studiegids, herhalen, delen (SPAKE2), PDF via Typst, Word, versleutelde opslag, MCP-server.
-- `core/manifest.json`: alles wat de wizard mag downloaden (URL, grootte, SHA-256).
-- `src-tauri/`: de Tauri-app, met de commando's en de bibliotheek.
-- `src/`: de interface in React en Tailwind CSS 4.
-- `src/i18n-*.ts`: vertalingen. Nederlands is de brontaal: `t("Nederlandse tekst")`.
-- `.github/workflows/`: tests bij elke push, en installers voor Mac en Windows bij een tag (bv. `v0.2.0`).
+- `core/`: logic without a user interface, with tests. Downloads with checksums, Whisper, live recording, Ollama, study notes, study guide, review, sharing (SPAKE2), PDF via Typst, Word, encrypted storage, MCP server.
+- `core/manifest.json`: everything the wizard may download (URL, size, SHA-256).
+- `src-tauri/`: the Tauri app, with the commands and the library.
+- `src/`: the interface in React and Tailwind CSS 4.
+- `src/i18n-*.ts`: translations. Dutch is the source language: `t("Dutch text")`.
+- `.github/workflows/`: tests on every push, and installers for Mac and Windows on a tag (e.g. `v0.2.0`).
 
-### Vertalingen
+### Translations
 
-Elke tekst in de app staat in het Nederlands in de code, met een vertaling in `src/i18n-en.ts`, `i18n-fr.ts`, `i18n-de.ts` en `i18n-ar.ts`. Na een wijziging toont `python scripts/check-i18n.py` wat er ontbreekt. Ontbreekt een vertaling, dan toont de app het Engels. De Franse, Duitse en Arabische teksten zijn nog niet nagelezen door iemand die de taal als moedertaal spreekt; verbeteringen zijn welkom.
+Every text in the app is written in Dutch in the code, with a translation in `src/i18n-en.ts`, `i18n-fr.ts`, `i18n-de.ts` and `i18n-ar.ts`. After a change, `python scripts/check-i18n.py` shows what's missing. If a translation is missing, the app shows the English one. The French, German and Arabic texts haven't been checked by a native speaker yet; improvements are welcome.
 
-### Logo en naam
+### Logo and name
 
-- Het logo staat in `src/assets/logo.png` (app) en `assets/logo.png` (exports). Nieuwe app-iconen maak je met `npx tauri icon assets/logo.png`.
-- De naam staat in `src/brand.ts`, `APP_NAME` in `src-tauri/src/lib.rs` en `productName` in `src-tauri/tauri.conf.json`.
+- The logo is in `src/assets/logo.png` (app) and `assets/logo.png` (exports). Make new app icons with `npx tauri icon assets/logo.png`.
+- The name is in `src/brand.ts`, `APP_NAME` in `src-tauri/src/lib.rs` and `productName` in `src-tauri/tauri.conf.json`.
 
-### Beveiliging en privacy
+### Security and privacy
 
-- Er gaat geen inhoud over het netwerk, behalve als je dat zelf vraagt: delen met een klasgenoot (versleuteld met ChaCha20-Poly1305, sleutel via SPAKE2 uit de code), of exporteren naar Notion of Todoist.
-- Downloads gaan alleen naar de hosts in het manifest, via HTTPS. Ollama wordt via `127.0.0.1` aangesproken, zonder proxy.
-- De webview heeft een strikte CSP en doet zelf geen netwerkaanvragen.
-- Transcripten, leerstof, audio en sleutels voor Notion en Todoist staan versleuteld op schijf (ChaCha20-Poly1305). De sleutel staat in de Sleutelhanger (macOS) of Credential Manager (Windows). Is die niet beschikbaar, dan bewaart Observer niets op schijf.
-- De MCP-server staat standaard uit, kan alleen lezen en luistert niet op het netwerk.
-- Whisper-modellen worden gecontroleerd met SHA-256. De Ollama-installer heeft geen vaste hash, want Ollama publiceert alleen de nieuwste versie. Die komt via HTTPS van ollama.com.
-- Geëxporteerde bestanden (PDF, Word, Markdown) zijn niet versleuteld.
+- No content goes over the network unless you ask for it: sharing with a classmate (encrypted with ChaCha20-Poly1305, key derived from the code with SPAKE2), or exporting to Notion or Todoist.
+- Downloads only go to the hosts in the manifest, over HTTPS. Ollama is reached on `127.0.0.1`, without a proxy.
+- The webview has a strict CSP and makes no network requests itself.
+- Transcripts, study notes, audio and keys for Notion and Todoist are stored encrypted on disk (ChaCha20-Poly1305). The key is in the Keychain (macOS) or Credential Manager (Windows). If that isn't available, Observer stores nothing on disk.
+- The MCP server is off by default, can only read and doesn't listen on the network.
+- Whisper models are checked with SHA-256. The Ollama installer has no fixed hash, because Ollama only publishes its latest version. It comes from ollama.com over HTTPS.
+- Exported files (PDF, Word, Markdown) aren't encrypted.
 
-### Bekende beperkingen
+### Known limitations
 
-- Systeemgeluid opnemen op een Mac kan alleen met het gratis BlackHole.
-- Sprekerherkenning is experimenteel en werkt het best met duidelijke beurten en weinig lawaai.
-- Delen werkt niet op een wifi die toestellen van elkaar afschermt, wat op schoolnetwerken vaak zo is. Gebruik dan een hotspot of geef het IP-adres in.
-- Met 4 GB videogeheugen draait het taalmodel soms deels op de processor, vooral als je tijdens een live opname "Wat heb ik gemist?" gebruikt. Dat werkt wel, maar trager.
-- Voorlezen werkt op Windows en macOS, niet op Linux.
-- Het taalmodel kan fouten maken. Lees de leerstof altijd na.
+- Recording system audio on a Mac only works with the free BlackHole.
+- Speaker recognition is experimental and works best with clear turns and little noise.
+- Sharing doesn't work on Wi-Fi that isolates devices from each other, which is common on school networks. Use a hotspot or enter the IP address.
+- With 4 GB of video memory the language model sometimes runs partly on the processor, especially if you use "What did I miss?" during a live recording. It works, just slower.
+- Read-aloud works on Windows and macOS, not on Linux.
+- The language model can make mistakes. Always read the notes through.
 
-## Licentie
+## License
 
-Copyright 2026 Ilias Belkhou. Gelicentieerd onder de [Apache License 2.0](LICENSE).
-Wie Observer of een afgeleid werk verspreidt, moet de naamsvermelding in [NOTICE](NOTICE) behouden.
-Gebruikte open-source onderdelen: zie [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+Copyright 2026 Ilias Belkhou. Licensed under the [Apache License 2.0](LICENSE).
+Anyone who distributes Observer or a derived work must keep the attribution in [NOTICE](NOTICE).
+Open-source components used: see [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
