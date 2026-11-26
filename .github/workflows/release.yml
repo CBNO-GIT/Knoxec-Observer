@@ -20,19 +20,23 @@ jobs:
             os: macos-latest
             args: "--target aarch64-apple-darwin --features metal"
             rust_targets: "aarch64-apple-darwin"
+            asset_pattern: "Observer-Mac-AppleChip[ext]"
           - name: macOS (Intel)
             os: macos-15-intel
             args: "--target x86_64-apple-darwin --features metal"
             rust_targets: "x86_64-apple-darwin"
+            asset_pattern: "Observer-Mac-Intel[ext]"
           - name: Windows (standaard, werkt overal)
             os: windows-latest
             args: ""
             rust_targets: ""
+            asset_pattern: "Observer-Windows[setup][ext]"
           # Ubuntu 22.04: een AppImage die daarop gebouwd is, draait ook op de meeste nieuwere Linux-versies.
           - name: Linux (AppImage en .deb)
             os: ubuntu-22.04
             args: ""
             rust_targets: ""
+            asset_pattern: "Observer-Linux[ext]"
     runs-on: ${{ matrix.os }}
     name: ${{ matrix.name }}
     steps:
@@ -62,7 +66,10 @@ jobs:
         with:
           tagName: ${{ github.ref_name }}
           releaseName: "Observer ${{ github.ref_name }}"
-          releaseBody: "Download het installatiebestand voor jouw systeem: x64-setup.exe voor Windows, aarch64.dmg (Apple-chip) of x64.dmg (Intel) voor Mac, .AppImage of .deb voor Linux. Zie de readme voor de installatie-uitleg."
+          releaseBody: "Download het bestand voor jouw systeem: Observer-Windows-setup.exe voor Windows, Observer-Mac-AppleChip.dmg (M1 of nieuwer) of Observer-Mac-Intel.dmg voor Mac, Observer-Linux.AppImage of Observer-Linux.deb voor Linux. Zie de readme voor de installatie-uitleg."
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}
+          # Vaste namen zonder versienummer, zodat de downloadknoppen in de README altijd werken
+          # (github.com/.../releases/latest/download/Observer-Windows-setup.exe).
+          assetNamePattern: ${{ matrix.asset_pattern }}

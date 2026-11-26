@@ -14,26 +14,32 @@ Works on Windows, macOS and Linux, in English, Dutch, French, German and Arabic.
 
 ## Download and install
 
-**[Download Observer (latest version)](https://github.com/CBNO-GIT/Knoxec-Observer/releases/latest)**
+[![Windows](https://img.shields.io/badge/Download-Windows-111111?style=for-the-badge)](https://github.com/CBNO-GIT/Knoxec-Observer/releases/latest/download/Observer-Windows-setup.exe)
+[![Mac with Apple chip](https://img.shields.io/badge/Download-Mac%20%28Apple%20chip%29-111111?style=for-the-badge)](https://github.com/CBNO-GIT/Knoxec-Observer/releases/latest/download/Observer-Mac-AppleChip.dmg)
+[![Mac with Intel](https://img.shields.io/badge/Download-Mac%20%28Intel%29-111111?style=for-the-badge)](https://github.com/CBNO-GIT/Knoxec-Observer/releases/latest/download/Observer-Mac-Intel.dmg)
+[![Linux AppImage](https://img.shields.io/badge/Download-Linux%20%28AppImage%29-111111?style=for-the-badge)](https://github.com/CBNO-GIT/Knoxec-Observer/releases/latest/download/Observer-Linux.AppImage)
+[![Linux deb](https://img.shields.io/badge/Download-Linux%20%28.deb%29-111111?style=for-the-badge)](https://github.com/CBNO-GIT/Knoxec-Observer/releases/latest/download/Observer-Linux.deb)
+
+Click the button for your computer and the file downloads right away. All versions are also on the [Releases](https://github.com/CBNO-GIT/Knoxec-Observer/releases/latest) page.
 
 You need Windows 10 or 11, macOS 12 or newer, or Linux (e.g. Ubuntu 22.04 or newer), at least 8 GB of memory and about 5 GB of free space. You need internet once for the setup; after that everything works offline.
 
 ### Windows
 
-1. Click the download link above. Scroll to "Assets" and click the file that ends in `x64-setup.exe`.
+1. Click the "Windows" button above.
 2. Open the downloaded file. Do you see a blue window "Windows protected your PC"? Click "More info" and then "Run anyway". This happens because Observer doesn't have a paid certificate yet.
 3. Click "Next" until the setup is done. Observer is then in your Start menu and on your desktop.
 
 ### Mac
 
-1. Click the download link above. Under "Assets", pick the file that ends in `aarch64.dmg` if your Mac has an Apple chip (M1 or newer), or `x64.dmg` for an older Mac with Intel. Not sure? Click the Apple logo in the top left and choose "About This Mac".
+1. Check which Mac you have: click the Apple logo in the top left and choose "About This Mac". If it says "Chip: Apple M…", click the "Mac (Apple chip)" button. If it says "Processor: Intel", click "Mac (Intel)".
 2. Open the `.dmg` file and drag Observer to the Applications folder.
 3. The first time, right-click Observer and choose "Open". If that doesn't work, go to System Settings > Privacy & Security and click "Open Anyway" at the bottom.
 
 ### Linux
 
-1. Click the download link above. Under "Assets", pick the file that ends in `.AppImage` (works on almost any Linux) or `.deb` (Ubuntu, Debian, Linux Mint).
-2. AppImage: right-click it, choose Properties > Permissions and tick "Allow executing file as program". Then double-click it. Open a `.deb` with your software installer, or run `sudo apt install ./Observer_*.deb`.
+1. Click the "Linux (AppImage)" button (works on almost any Linux) or "Linux (.deb)" (Ubuntu, Debian, Linux Mint).
+2. AppImage: right-click it, choose Properties > Permissions and tick "Allow executing file as program". Then double-click it. Open a `.deb` with your software installer, or run `sudo apt install ./Observer-Linux.deb`.
 3. Install Ollama yourself, because the wizard can't do that on Linux: `curl -fsSL https://ollama.com/install.sh | sh`.
 
 On Linux, read-aloud and recording system audio don't work. Encrypted storage needs a keyring (GNOME Keyring or KWallet), which most desktops already have running.

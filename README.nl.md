@@ -14,26 +14,32 @@ Werkt op Windows, macOS en Linux, in het Nederlands, Engels, Frans, Duits en Ara
 
 ## Downloaden en installeren
 
-**[Download Observer (nieuwste versie)](https://github.com/CBNO-GIT/Knoxec-Observer/releases/latest)**
+[![Windows](https://img.shields.io/badge/Download-Windows-111111?style=for-the-badge)](https://github.com/CBNO-GIT/Knoxec-Observer/releases/latest/download/Observer-Windows-setup.exe)
+[![Mac met Apple-chip](https://img.shields.io/badge/Download-Mac%20%28Apple--chip%29-111111?style=for-the-badge)](https://github.com/CBNO-GIT/Knoxec-Observer/releases/latest/download/Observer-Mac-AppleChip.dmg)
+[![Mac met Intel](https://img.shields.io/badge/Download-Mac%20%28Intel%29-111111?style=for-the-badge)](https://github.com/CBNO-GIT/Knoxec-Observer/releases/latest/download/Observer-Mac-Intel.dmg)
+[![Linux AppImage](https://img.shields.io/badge/Download-Linux%20%28AppImage%29-111111?style=for-the-badge)](https://github.com/CBNO-GIT/Knoxec-Observer/releases/latest/download/Observer-Linux.AppImage)
+[![Linux deb](https://img.shields.io/badge/Download-Linux%20%28.deb%29-111111?style=for-the-badge)](https://github.com/CBNO-GIT/Knoxec-Observer/releases/latest/download/Observer-Linux.deb)
+
+Klik op de knop voor jouw computer: het bestand wordt meteen gedownload. Alle versies staan ook op de pagina [Releases](https://github.com/CBNO-GIT/Knoxec-Observer/releases/latest).
 
 Je hebt nodig: Windows 10 of 11, macOS 12 of nieuwer, of Linux (bv. Ubuntu 22.04 of nieuwer), minstens 8 GB werkgeheugen en ongeveer 5 GB vrije ruimte. Voor de installatie heb je één keer internet nodig, daarna werkt alles offline.
 
 ### Windows
 
-1. Klik op de downloadlink hierboven. Scrol naar "Assets" en klik op het bestand dat eindigt op `x64-setup.exe`.
+1. Klik op de knop "Windows" hierboven.
 2. Open het gedownloade bestand. Zie je een blauw venster "Windows heeft uw pc beschermd"? Klik dan op "Meer informatie" en daarna op "Toch uitvoeren". Dat komt doordat Observer nog geen betaald certificaat heeft.
 3. Klik op "Volgende" tot de installatie klaar is. Observer staat daarna in je startmenu en op je bureaublad.
 
 ### Mac
 
-1. Klik op de downloadlink hierboven. Kies onder "Assets" het bestand dat eindigt op `aarch64.dmg` als je Mac een Apple-chip heeft (M1 of nieuwer), of `x64.dmg` voor een oudere Mac met Intel. Twijfel je? Klik op het Apple-logo linksboven en kies "Over deze Mac".
+1. Kijk welke Mac je hebt: klik linksboven op het Apple-logo en kies "Over deze Mac". Staat er "Chip: Apple M…", klik dan op de knop "Mac (Apple-chip)". Staat er "Processor: Intel", klik dan op "Mac (Intel)".
 2. Open het `.dmg`-bestand en sleep Observer naar de map Programma's.
 3. Open Observer de eerste keer met een rechtermuisklik op de app en kies "Open". Lukt dat niet, ga dan naar Systeeminstellingen > Privacy en beveiliging en klik onderaan op "Toch openen".
 
 ### Linux
 
-1. Klik op de downloadlink hierboven. Kies onder "Assets" het bestand dat eindigt op `.AppImage` (werkt op bijna elke Linux) of `.deb` (Ubuntu, Debian, Linux Mint).
-2. AppImage: klik er met rechts op, kies Eigenschappen > Rechten en vink "Uitvoeren als programma" aan. Daarna dubbelklik je erop. Een `.deb` open je met Software installeren, of met `sudo apt install ./Observer_*.deb`.
+1. Klik op de knop "Linux (AppImage)" (werkt op bijna elke Linux) of "Linux (.deb)" (Ubuntu, Debian, Linux Mint).
+2. AppImage: klik er met rechts op, kies Eigenschappen > Rechten en vink "Uitvoeren als programma" aan. Daarna dubbelklik je erop. Een `.deb` open je met Software installeren, of met `sudo apt install ./Observer-Linux.deb`.
 3. Installeer Ollama zelf, want de wizard kan dat op Linux niet: `curl -fsSL https://ollama.com/install.sh | sh`.
 
 Op Linux werken voorlezen en systeemgeluid opnemen niet. Versleuteld bewaren vraagt een sleutelbos (GNOME Keyring of KWallet), wat op de meeste desktops al aanstaat.
