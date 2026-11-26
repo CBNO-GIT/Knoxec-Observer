@@ -158,6 +158,26 @@ pub struct InputDevice {
     pub default: bool,
 }
 
+/// "14.6.1" is minstens 14.6?
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+fn version_at_least(version: &str, major: u32, minor: u32) -> bool {
+    let mut it = version.trim().split('.').map(|p| p.parse::<u32>().unwrap_or(0));
+    (it.next().unwrap_or(0), it.next().unwrap_or(0)) >= (major, minor)
+}
+
+/// Kan deze computer systeemgeluid opnemen? Windows altijd. macOS vanaf 14.6: daar werkt
+/// opnemen via Core Audio taps (cpal), zonder BlackHole. Oudere Macs gebruiken BlackHole als microfoon.
+#[cfg(any(target_os = "windows", target_os = "macos"))]
+fn system_audio_supported() -> bool {
+    #[cfg(target_os = "macos")]
+    {
+        let out = std::process::Command::new("/usr/bin/sw_vers").arg("-productVersion").output();
+        return out.map(|o| version_at_least(&String::from_utf8_lossy(&o.stdout), 14, 6)).unwrap_or(false);
+    }
+    #[cfg(not(target_os = "macos"))]
+    true
+}
+
 pub fn list_inputs() -> Result<Vec<InputDevice>> {
     let host = cpal::default_host();
     let default_id = host.default_input_device().and_then(|d| d.id().ok()).map(|i| i.to_string());
@@ -172,9 +192,11 @@ pub fn list_inputs() -> Result<Vec<InputDevice>> {
         out.push(InputDevice { default: default_id.as_deref() == Some(id.as_str()), id, name });
     }
     out.sort_by_key(|d| !d.default);
-    // Windows: systeemgeluid (wat je hoort, bv. Teams of Zoom) opnemen via WASAPI-loopback.
-    #[cfg(target_os = "windows")]
-    {
+    // Systeemgeluid (wat je hoort, bv. Teams of Zoom). Windows: WASAPI-loopback. macOS: Core Audio taps,
+    // zonder extra driver (cpal maakt zelf een tijdelijk aggregaatapparaat). De naam is die van het
+    // uitvoerapparaat; de app zet er "Systeemgeluid" voor in de taal van de gebruiker.
+    #[cfg(any(target_os = "windows", target_os = "macos"))]
+    if system_audio_supported() {
         let default_out = host.default_output_device().and_then(|d| d.id().ok()).map(|i| i.to_string());
         if let Ok(outs) = host.output_devices() {
             let mic = out.iter().find(|d| d.default).or(out.first()).map(|d| d.id.clone());
@@ -184,10 +206,10 @@ pub fn list_inputs() -> Result<Vec<InputDevice>> {
                 let id = id.to_string();
                 let name = d.description().map(|x| x.to_string()).unwrap_or_else(|_| id.clone());
                 let is_default = default_out.as_deref() == Some(id.as_str());
-                sys.push(InputDevice { id: format!("loopback:{id}"), name: format!("Systeemgeluid: {name}"), default: false });
+                sys.push(InputDevice { id: format!("loopback:{id}"), name: name.clone(), default: false });
                 if is_default {
                     if let Some(m) = &mic {
-                        sys.insert(0, InputDevice { id: format!("mix:{m}|loopback:{id}"), name: format!("Microfoon + systeemgeluid ({name})"), default: false });
+                        sys.insert(0, InputDevice { id: format!("mix:{m}|loopback:{id}"), name, default: false });
                     }
                 }
             }
@@ -336,7 +358,7 @@ where
 fn open_stream(device_id: Option<&str>, cap: &Capture) -> Result<(cpal::Stream, u32)> {
     let host = cpal::default_host();
     if let Some(id) = device_id.and_then(|d| d.strip_prefix("loopback:")) {
-        // Opnemen van een uitvoerapparaat = loopback (alleen Windows/WASAPI).
+        // Opnemen van een uitvoerapparaat = loopback: WASAPI op Windows, een Core Audio tap op macOS.
         let id: cpal::DeviceId = id.parse().map_err(|_| Error::Msg("Onbekend geluidsapparaat".into()))?;
         let device = host.device_by_id(&id).ok_or_else(|| Error::Msg("Dit geluidsapparaat is niet meer beschikbaar.".into()))?;
         let supported = device.default_output_config().map_err(mic_error)?;
@@ -614,6 +636,18 @@ pub fn start(
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn macos_version_check() {
+        assert!(version_at_least("14.6", 14, 6));
+        assert!(version_at_least("14.6.1\n", 14, 6));
+        assert!(version_at_least("15.0", 14, 6));
+        assert!(version_at_least("26.1", 14, 6));
+        assert!(!version_at_least("14.5", 14, 6));
+        assert!(!version_at_least("13.6.9", 14, 6));
+        assert!(!version_at_least("", 14, 6));
+    }
+
     use super::*;
 
     fn tone(secs: f32, amp: f32) -> Vec<f32> {

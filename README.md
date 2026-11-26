@@ -55,7 +55,7 @@ As a student entrepreneur and owner of the brand CBNO, with Knoxec as its cybers
 Recording and transcribing:
 - transcribe a recording or video (mp3, m4a, wav, flac, ogg, mp4, mkv, webm)
 - listen along live during class, with an "Important" button (shortcut B) and "What did I miss?" for the last 5 minutes
-- record system audio on Windows, e.g. a class in Teams or Zoom
+- record system audio, e.g. a class in Teams or Zoom (Windows, and macOS 14.6 or newer without extra software)
 - noise reduction, technical terms per subject and speaker recognition (experimental)
 - keep the recording to listen back later, encrypted
 
@@ -146,7 +146,7 @@ Every text in the app is written in Dutch in the code, with a translation in `sr
 
 ### Known limitations
 
-- Recording system audio on a Mac only works with the free BlackHole.
+- Recording system audio on a Mac works from macOS 14.6, without extra software: the Mac asks for permission the first time. On an older Mac you can use the free BlackHole, which you install yourself and pick as the microphone.
 - Speaker recognition is experimental and works best with clear turns and little noise.
 - Sharing doesn't work on Wi-Fi that isolates devices from each other, which is common on school networks. Use a hotspot or enter the IP address.
 - With 4 GB of video memory the language model sometimes runs partly on the processor, especially if you use "What did I miss?" during a live recording. It works, just slower.

@@ -55,7 +55,7 @@ Als student-ondernemer en eigenaar van het merk CBNO, met Knoxec als cybersecuri
 Opnemen en uitschrijven:
 - een opname of video uitschrijven (mp3, m4a, wav, flac, ogg, mp4, mkv, webm)
 - live meeluisteren tijdens de les, met een knop "Belangrijk" (sneltoets B) en "Wat heb ik gemist?" voor de laatste 5 minuten
-- systeemgeluid opnemen op Windows, bv. een les in Teams of Zoom
+- systeemgeluid opnemen, bv. een les in Teams of Zoom (Windows, en macOS 14.6 of nieuwer zonder extra software)
 - ruisonderdrukking, vaktermen per vak en sprekerherkenning (experimenteel)
 - de opname bewaren om ze later terug te beluisteren, versleuteld
 
@@ -146,7 +146,7 @@ Elke tekst in de app staat in het Nederlands in de code, met een vertaling in `s
 
 ### Bekende beperkingen
 
-- Systeemgeluid opnemen op een Mac kan alleen met het gratis BlackHole.
+- Systeemgeluid opnemen op een Mac werkt vanaf macOS 14.6, zonder extra software: de Mac vraagt de eerste keer om toestemming. Op een oudere Mac kan het met het gratis BlackHole, dat je zelf installeert en als microfoon kiest.
 - Sprekerherkenning is experimenteel en werkt het best met duidelijke beurten en weinig lawaai.
 - Delen werkt niet op een wifi die toestellen van elkaar afschermt, wat op schoolnetwerken vaak zo is. Gebruik dan een hotspot of geef het IP-adres in.
 - Met 4 GB videogeheugen draait het taalmodel soms deels op de processor, vooral als je tijdens een live opname "Wat heb ik gemist?" gebruikt. Dat werkt wel, maar trager.

@@ -4,5 +4,7 @@
 <dict>
   <key>NSMicrophoneUsageDescription</key>
   <string>Observer luistert naar je les om ze live uit te schrijven. De audio blijft op je Mac.</string>
+  <key>NSAudioCaptureUsageDescription</key>
+  <string>Observer neemt het geluid van je Mac op (bv. een les in Teams of Zoom) om het uit te schrijven. De audio blijft op je Mac.</string>
 </dict>
 </plist>

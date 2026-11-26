@@ -1,6 +1,6 @@
 # Observer: plan en wensenlijst
 
-Ontwikkelaar: Ilias Belkhou. Bijgewerkt: 26 november 2026 (19:15).
+Ontwikkelaar: Ilias Belkhou. Bijgewerkt: 26 november 2026 (19:45).
 Dit bestand beschrijft wat er al is, wat er nog moet komen en in welke volgorde. Er wordt niets gebouwd zonder akkoord van Ilias.
 
 ## Waarom Observer?
@@ -47,7 +47,7 @@ Positionering: gratis, lokaal en privé, voor Windows én Mac, gericht op studer
 - Dia's en documenten bij een les (PDF, PowerPoint .pptx, Word .docx, txt/md) als extra context voor het taalmodel
 - MCP-server: Claude Desktop en andere MCP-apps kunnen je lessen lezen en doorzoeken (alleen lezen, lokaal, standaard uit)
 - Meerdere rollen tegelijk: per opname kiezen wat er gemaakt wordt
-- Systeemgeluid opnemen op Windows (Teams, Zoom, video), apart of gemengd met de microfoon; op Mac via BlackHole
+- Systeemgeluid opnemen (Teams, Zoom, video), apart of gemengd met de microfoon: Windows via WASAPI-loopback, macOS 14.6+ via Core Audio taps zonder extra driver (nog te testen op een echte Mac); oudere Macs via BlackHole
 - Sprekerherkenning (experimenteel): sprekers krijgen een nummer en een zelfgekozen naam
 - Lessenrooster via ICS-link of -bestand: vak wordt ingevuld en een melding "Live opnemen" verschijnt als een les begint
 - Sjablonen: Word-huisstijl importeren (kleur, lettertype, kop- en voettekst, logo), sjabloon per vak, voorbeeldweergave
@@ -66,6 +66,7 @@ Positionering: gratis, lokaal en privé, voor Windows én Mac, gericht op studer
 - [ ] Taalmodel kiezen op basis van test (Qwen3 4B vs 8B) en Whisper-model (small vs large-v3-turbo)
 - [ ] Installatiebestand maken (`npm run tauri build -- --features vulkan`), komt in `A:\ot\release\bundle\nsis\`
 - [ ] GitHub-repo (publiek) + Releases voor de klas
+- [ ] Op een Mac testen: systeemgeluid op macOS 14.6+ (toestemmingsvenster, geluid blijft hoorbaar), en of de app nog opent op een oudere macOS (12 of 13)
 - [ ] GitHub Actions-workflow aanpassen:
   - korte target-map op Windows (`CARGO_TARGET_DIR`), anders faalt whisper.cpp op het 260-tekens-pad
   - LLVM/libclang en Vulkan SDK installeren op de Windows-runner
@@ -259,7 +260,7 @@ Observer is een applicatie, geen framework: hij is gebouwd óp frameworks (Tauri
 | ✅ Zoeken in al je lessen en vragen stellen over al je lessen (chat) | Otter, Granola | gebouwd |
 | ✅ Audio terugspelen gekoppeld aan transcript (opt-in, versleuteld) | MacWhisper, Notability | gebouwd |
 | ✅ Dia's / PDF importeren bij een les | Glean | gebouwd |
-| ✅ Systeemgeluid opnemen (Teams/Zoom) | Glean | gebouwd op Windows; Mac via BlackHole |
+| ✅ Systeemgeluid opnemen (Teams/Zoom) | Glean | gebouwd: Windows, macOS 14.6+ (Core Audio taps, nog testen op een Mac); oudere Macs via BlackHole |
 | ✅ Ruisonderdrukking (RNNoise, optie in Instellingen) | Glean | gebouwd |
 | ✅ Eigen woordenlijst per vak (Whisper-hint) | Otter | gebouwd |
 | ✅ Export naar SRT en Word (+ Anki, tekst met tijden) | MacWhisper | gebouwd |

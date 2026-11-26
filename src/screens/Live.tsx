@@ -126,6 +126,12 @@ export default function Live({ state, prefs, setPrefs, onOpen, go, items, initia
   }, [segments]);
 
   const selectedMic = mics?.find((m) => m.id === prefs.micId) ?? mics?.find((m) => m.default) ?? mics?.[0];
+  // Systeemgeluid komt als uitvoerapparaat binnen; de naam zetten we hier in de taal van de app.
+  const micLabel = (m: { id: string; name: string }) =>
+    m.id.startsWith("mix:") ? t("Microfoon + systeemgeluid ({name})", { name: m.name })
+      : m.id.startsWith("loopback:") ? t("Systeemgeluid: {name}", { name: m.name })
+        : m.name;
+  const hasSystemAudio = !!mics?.some((m) => m.id.startsWith("loopback:"));
 
   async function start() {
     setError(null);
@@ -140,12 +146,12 @@ export default function Live({ state, prefs, setPrefs, onOpen, go, items, initia
     setCatchUp(null);
     const newTitle = defaultTitle(subject, locale, r.item);
     setTitle(newTitle);
-    setDeviceName(selectedMic?.name ?? t("Standaardmicrofoon"));
+    setDeviceName(selectedMic ? micLabel(selectedMic) : t("Standaardmicrofoon"));
     setPhase("starting");
     try {
       await liveApi.start({
         deviceId: selectedMic?.id ?? null,
-        deviceName: selectedMic?.name ?? null,
+        deviceName: selectedMic ? micLabel(selectedMic) : null,
         whisperId: prefs.whisperId,
         language: prefs.language,
         title: newTitle,
@@ -299,14 +305,16 @@ export default function Live({ state, prefs, setPrefs, onOpen, go, items, initia
                   <Alert tone="warning" icon={MicOff}>{micError ?? t("Geen microfoon gevonden. Sluit er een aan en klik op Vernieuwen.")}</Alert>
                 ) : (
                   <Select value={selectedMic?.id ?? ""} onChange={(e) => setPrefs({ ...prefs, micId: e.target.value })}>
-                    {mics.map((m) => <option key={m.id} value={m.id}>{m.name}{m.default ? ` (${t("standaard")})` : ""}</option>)}
+                    {mics.map((m) => <option key={m.id} value={m.id}>{micLabel(m)}{m.default ? ` (${t("standaard")})` : ""}</option>)}
                   </Select>
                 )}
                 <p className="mt-1.5 text-xs text-faint">
-                  {state.platform === "windows"
-                    ? t("Teams, Zoom of een video opnemen? Kies ‘Microfoon + systeemgeluid’ of ‘Systeemgeluid’.")
+                  {hasSystemAudio
+                    ? state.platform === "macos"
+                      ? t("Teams, Zoom of een video opnemen? Kies ‘Microfoon + systeemgeluid’ of ‘Systeemgeluid’. Je Mac vraagt de eerste keer om toestemming.")
+                      : t("Teams, Zoom of een video opnemen? Kies ‘Microfoon + systeemgeluid’ of ‘Systeemgeluid’.")
                     : state.platform === "macos"
-                      ? t("Systeemgeluid opnemen op een Mac: installeer het gratis BlackHole en kies het hier als microfoon.")
+                      ? t("Systeemgeluid opnemen kan vanaf macOS 14.6. Op een oudere Mac: installeer het gratis BlackHole en kies het hier als microfoon.")
                       : null}
                 </p>
               </div>
