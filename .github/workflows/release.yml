@@ -12,8 +12,8 @@
 # Zonder SIGNPATH_ORGANIZATION_ID bouwt de workflow de Windows-installer zoals vroeger, zonder handtekening.
 #
 # Microsoft Store: de Windows-job maakt ook een MSIX-pakket (artefact "observer-msix"), zie docs/MICROSOFT-STORE.md.
-#   variabelen MSIX_IDENTITY_NAME, MSIX_PUBLISHER, MSIX_PUBLISHER_DISPLAY_NAME (uit Partner Center)
-#   variabele  MSIX_DISPLAY_NAME (de naam die je in Partner Center gereserveerd hebt, standaard Observer)
+# De gegevens uit Partner Center staan in scripts/build-msix.ps1 (-Store). Variabelen met dezelfde namen als
+# hieronder (MSIX_IDENTITY_NAME enz.) gaan voor, mocht er ooit iets veranderen.
 name: Release
 
 on:
@@ -272,8 +272,6 @@ jobs:
           if-no-files-found: error
 
       # Microsoft Store: hetzelfde programma als MSIX-pakket. De Store ondertekent het zelf.
-      # Zonder de variabelen MSIX_IDENTITY_NAME, MSIX_PUBLISHER en MSIX_PUBLISHER_DISPLAY_NAME
-      # (uit Partner Center, zie docs/MICROSOFT-STORE.md) wordt het een testpakket.
       # Lukt dit niet, dan gaat de gewone release gewoon door.
       - name: MSIX-pakket voor de Microsoft Store bouwen
         continue-on-error: true
@@ -283,12 +281,11 @@ jobs:
           PUBLISHER_DISPLAY_NAME: ${{ vars.MSIX_PUBLISHER_DISPLAY_NAME }}
           DISPLAY_NAME: ${{ vars.MSIX_DISPLAY_NAME }}
         run: |
-          $opts = @{ OutDir = "$env:RUNNER_TEMP\msix" }
+          $opts = @{ OutDir = "$env:RUNNER_TEMP\msix"; Store = $true }
           if ($env:IDENTITY_NAME) { $opts.IdentityName = $env:IDENTITY_NAME }
           if ($env:PUBLISHER) { $opts.Publisher = $env:PUBLISHER }
           if ($env:PUBLISHER_DISPLAY_NAME) { $opts.PublisherDisplayName = $env:PUBLISHER_DISPLAY_NAME }
           if ($env:DISPLAY_NAME) { $opts.DisplayName = $env:DISPLAY_NAME }
-          if (-not $env:IDENTITY_NAME) { Write-Host '::warning::Geen Store-gegevens ingesteld: dit MSIX-pakket is alleen een test en kan niet naar de Store.' }
           ./scripts/build-msix.ps1 @opts
 
       - name: MSIX-pakket bewaren (downloaden voor Partner Center)

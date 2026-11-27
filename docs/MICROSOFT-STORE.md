@@ -38,31 +38,34 @@ Doe dit voor je iets indient. Je hebt de Windows SDK nodig. Die staat er al als 
 
 ## 2. Account en naam
 
-1. Ga naar storedeveloper.microsoft.com, kies "Get started for free" en daarna "Individual developer". Log in met je Microsoft-account en doe de identiteitscontrole.
-2. In Partner Center: Apps and games > New product > MSIX or PWA app. Reserveer de naam "Observer". Is die al bezet, neem dan bijvoorbeeld "Knoxec Observer".
-3. Ga naar Product management > Product identity en noteer:
-   - Package/Identity/Name
-   - Package/Identity/Publisher (begint met `CN=`)
-   - Package/Properties/PublisherDisplayName
+Gedaan op 27 november 2026: individueel ontwikkelaarsaccount, en de naam "Knoxec Observer" is gereserveerd ("Observer" was bezet). Dien de app in binnen drie maanden na het reserveren, anders vervalt de naam.
 
-## 3. Gegevens in GitHub zetten
+Product identity uit Partner Center:
 
-In de repo: Settings > Secrets and variables > Actions > tabblad Variables. Maak deze variabelen:
-
-| Variabele | Waarde |
+| Veld | Waarde |
 |---|---|
-| `MSIX_IDENTITY_NAME` | Package/Identity/Name |
-| `MSIX_PUBLISHER` | Package/Identity/Publisher |
-| `MSIX_PUBLISHER_DISPLAY_NAME` | Package/Properties/PublisherDisplayName |
-| `MSIX_DISPLAY_NAME` | de gereserveerde naam, alleen nodig als die niet "Observer" is |
+| Package/Identity/Name | `CBNO.KnoxecObserver` |
+| Package/Identity/Publisher | `CN=5DD9242B-02C9-4E07-BF54-DAE466CBECCE` |
+| Package/Properties/PublisherDisplayName | `CBNO` |
+| Store ID | `9NNWJFDHL8L0` |
 
-## 4. Het pakket ophalen
+Die waarden staan ook in `scripts/build-msix.ps1` (optie `-Store`). Ze zijn niet geheim: ze staan in elk pakket.
 
-Push een nieuwe versie-tag (bijvoorbeeld `v0.2.2`). Als de workflow klaar is: Actions > de run > onderaan bij Artifacts > `observer-msix`. Pak het zip-bestand uit. Daarin zit `Observer_0.2.2.0_x64.msix`.
+## 3. Het pakket maken
+
+Op je eigen pc, na `npm run tauri build`:
+
+```powershell
+scripts\build-msix.ps1 -Store
+```
+
+Het pakket komt in de map `msix` naast je build (het script toont het pad), bijvoorbeeld `Observer_0.2.1.0_x64.msix`.
+
+Of via GitHub: push een versie-tag. Als de workflow klaar is: Actions > de run > Artifacts > `observer-msix`.
 
 Elke inzending heeft een hoger versienummer nodig dan de vorige. Dat komt vanzelf goed zolang je de versie in `tauri.conf.json` verhoogt.
 
-## 5. Indienen in Partner Center
+## 4. Indienen in Partner Center
 
 Maak een nieuwe inzending (Start your submission) en vul de onderdelen in:
 
@@ -79,7 +82,7 @@ Klik op Submit to the Store. Microsoft keurt de app eerst. Dat kan enkele dagen 
 
 Staat de app in de Store, geef me dan de link. Dan zet ik een Store-knop in de README.
 
-## 6. Updates
+## 5. Updates
 
 Bij elke nieuwe versie: tag pushen, `observer-msix` downloaden, in Partner Center een nieuwe inzending maken (Update) en alleen het pakket vervangen. Gebruikers krijgen de update daarna automatisch.
 

@@ -4,14 +4,15 @@
 # Lokaal testen (Windows, Ontwikkelaarsmodus aan, na "npm run tauri build"):
 #   powershell -ExecutionPolicy Bypass -File scripts\build-msix.ps1 -Register
 # Pakket voor de Store (dat doet de release-workflow ook):
-#   powershell -ExecutionPolicy Bypass -File scripts\build-msix.ps1 -IdentityName "..." -Publisher "CN=..." -PublisherDisplayName "..."
+#   powershell -ExecutionPolicy Bypass -File scripts\build-msix.ps1 -Store
 param(
   [string]$Exe = '',
-  [string]$IdentityName = 'CBNO.Observer.Test',
-  [string]$Publisher = 'CN=Observer Test',
-  [string]$PublisherDisplayName = 'CBNO',
+  [string]$IdentityName = '',
+  [string]$Publisher = '',
+  [string]$PublisherDisplayName = '',
   [string]$DisplayName = '',
   [string]$OutDir = '',
+  [switch]$Store,
   [switch]$Register
 )
 
@@ -26,8 +27,18 @@ try {
 if (-not $targetDir) { $targetDir = Join-Path $root 'target' }
 if (-not $Exe) { $Exe = Join-Path $targetDir 'release\observer.exe' }
 if (-not $OutDir) { $OutDir = Join-Path $targetDir 'msix' }
-# Het testpakket heet anders in het Startmenu, zodat je het niet verwart met de gewone installatie.
-if (-not $DisplayName) { $DisplayName = if ($IdentityName -eq 'CBNO.Observer.Test') { 'Observer (test)' } else { 'Observer' } }
+# -Store: de gegevens uit Partner Center (Product identity). Ze staan in elk pakket, dus ze zijn niet geheim.
+# Anders een testpakket, met een andere naam in het Startmenu zodat je het niet verwart met de echte app.
+if ($Store -and $Register) { throw 'Gebruik -Register alleen voor het testpakket, zonder -Store.' }
+$identity = if ($Store) {
+  @{ Name = 'CBNO.KnoxecObserver'; Publisher = 'CN=5DD9242B-02C9-4E07-BF54-DAE466CBECCE'; PublisherDisplayName = 'CBNO'; DisplayName = 'Knoxec Observer' }
+} else {
+  @{ Name = 'CBNO.Observer.Test'; Publisher = 'CN=Observer Test'; PublisherDisplayName = 'CBNO'; DisplayName = 'Observer (test)' }
+}
+if (-not $IdentityName) { $IdentityName = $identity.Name }
+if (-not $Publisher) { $Publisher = $identity.Publisher }
+if (-not $PublisherDisplayName) { $PublisherDisplayName = $identity.PublisherDisplayName }
+if (-not $DisplayName) { $DisplayName = $identity.DisplayName }
 if (-not (Test-Path -LiteralPath $Exe)) { throw "Geen app gevonden op $Exe. Bouw eerst met: npm run tauri build" }
 $built = (Get-Item -LiteralPath $Exe).LastWriteTime
 Write-Host "App: $Exe (gebouwd op $built)"
@@ -40,7 +51,8 @@ $parts = $conf.version -split '[.+-]'
 $version = '{0}.{1}.{2}.0' -f $parts[0], $parts[1], $parts[2]
 
 # Inhoud van het pakket: de app, de licenties en de logo's.
-$layout = Join-Path $OutDir 'layout'
+# Aparte map voor het Store-pakket, zodat een geregistreerd testpakket (map layout) blijft werken.
+$layout = Join-Path $OutDir $(if ($Store) { 'layout-store' } else { 'layout' })
 if (Test-Path -LiteralPath $layout) { Remove-Item -Recurse -Force -LiteralPath $layout }
 New-Item -ItemType Directory -Force -Path (Join-Path $layout 'Assets') | Out-Null
 Copy-Item -LiteralPath $Exe -Destination (Join-Path $layout 'Observer.exe')
