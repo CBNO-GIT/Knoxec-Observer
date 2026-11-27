@@ -95,6 +95,7 @@ export function ShareDialog({ id, title, hasOwnNotes, defaultFrom, onClose }: { 
             <div className="mb-1 text-xs text-muted">{t("Zeg deze code tegen je klasgenoot")}</div>
             <div className="font-mono text-4xl font-semibold tracking-widest">{info.code}</div>
             <div className="mt-2 text-[11px] text-faint">{t("Zeg hem hardop of toon je scherm. Zet hem niet in een groepschat.")}</div>
+            <div className="mt-3 text-xs text-muted">{t("Je klasgenoot klikt in Observer op ‘Ontvangen’ (bij ‘{newItem}’ of in de Bibliotheek) en typt deze code in.", { newItem: r.newItem })}</div>
           </div>
           <div className="flex items-center gap-2 text-[13px]">
             {done ? (

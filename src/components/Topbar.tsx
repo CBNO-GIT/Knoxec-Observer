@@ -5,6 +5,7 @@ import { cn } from "../lib/cn";
 import type { Screen, Summary } from "../types";
 import { Button, Kbd } from "./ui";
 import { useI18n } from "../i18n";
+import { searchEgg } from "../eggs";
 
 /** Easter egg: wie dit in de zoekbalk typt, krijgt een roze Observer. */
 const EASTER_EGG = "cutiepromax";
@@ -78,7 +79,11 @@ export default function Topbar({ title, items, onOpenItem, go, onRefresh, refres
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowDown") { e.preventDefault(); setIdx((i) => Math.min(i + 1, results.length - 1)); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setIdx((i) => Math.max(i - 1, 0)); }
-    else if (e.key === "Enter" && results[idx]) choose(results[idx]);
+    else if (e.key === "Enter") {
+      const found = searchEgg(q, t);
+      if (found === "only") { setQ(""); setOpen(false); input.current?.blur(); }
+      else if (results[idx]) choose(results[idx]);
+    }
     else if (e.key === "Escape") { setOpen(false); input.current?.blur(); }
   };
 

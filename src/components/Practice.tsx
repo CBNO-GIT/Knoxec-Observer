@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Check, CircleCheck, Layers, ListChecks, RotateCcw, Shuffle, Trophy, X } from "lucide-react";
 import { cn } from "../lib/cn";
 import { useI18n } from "../i18n";
+import { egg } from "../eggs";
 import type { Notes } from "../types";
 import { Badge, Button, Card, EmptyState, Kbd, Segmented, Textarea } from "./ui";
 
@@ -192,8 +193,10 @@ function Quiz({ notes }: { notes: Notes }) {
   const [typed, setTyped] = useState("");
   const [revealed, setRevealed] = useState(false);
   const [results, setResults] = useState<Record<string, boolean>>({});
+  const [full, setFull] = useState(true);
 
   const restart = (only?: QuizItem[]) => {
+    setFull(!only);
     setItems(only ?? quizFrom(notes));
     setI(0);
     setPicked(null);
@@ -202,6 +205,10 @@ function Quiz({ notes }: { notes: Notes }) {
     setResults({});
   };
   useEffect(() => restart(), [notes]);
+  // Alles juist bij de eerste poging (een volledige quiz): even feest.
+  useEffect(() => {
+    if (full && items.length > 0 && i >= items.length && items.every((q) => results[q.id] === true)) egg({ kind: "confetti" });
+  }, [i]);
 
   if (items.length === 0) {
     return <Card><EmptyState icon={ListChecks} title={t("Te weinig voor een quiz")} description={t("Een quiz heeft minstens 3 begrippen of 1 oefenvraag nodig.")} /></Card>;

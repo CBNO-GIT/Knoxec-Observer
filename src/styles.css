@@ -70,3 +70,41 @@ html.wide-spacing p, html.wide-spacing li { line-height: 1.75; }
 [dir="rtl"] select { background-position: left 8px center; }
 html[lang="ar"] { --font-sans: "Geist Variable", "Segoe UI", "Geeza Pro", "Noto Sans Arabic", Tahoma, ui-sans-serif, system-ui, sans-serif; }
 html[lang="ar"] body { line-height: 1.6; }
+
+/* Easter egg: typ "knoxec" in de zoekbalk. Groen op zwart, zoals een terminal, met een lichte scanlijn. */
+html.hacker {
+  --color-canvas: #020804;
+  --color-panel: #04100a;
+  --color-elevated: #06170e;
+  --color-hover: #0a2414;
+  --color-line: #0f3a1e;
+  --color-muted: #5fd38d;
+  --color-faint: #2f8f55;
+  --color-white: #8dffb5;
+  --color-black: #021a0a;
+  --color-zinc-200: #a7f3c4;
+  --color-zinc-400: #4ade80;
+  --color-zinc-500: #22c55e;
+  --font-sans: var(--font-mono);
+}
+html.hacker body::after {
+  content: ""; position: fixed; inset: 0; z-index: 90; pointer-events: none;
+  background: repeating-linear-gradient(to bottom, transparent 0 2px, rgba(60, 255, 140, .025) 2px 3px);
+}
+html.hacker ::selection { background: #22c55e; color: #021a0a; }
+html.hacker * { scrollbar-color: #0f3a1e transparent; }
+html.hacker input[type="checkbox"] { accent-color: #22c55e; }
+
+/* Easter eggs: vallend fruit of confetti, een knipoog van het logo, de aftiteling. */
+.egg-drop { position: absolute; top: -40px; animation-name: egg-fall; animation-timing-function: cubic-bezier(.3, 0, .7, 1); animation-fill-mode: forwards; }
+@keyframes egg-fall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(calc(100vh + 80px)) rotate(320deg); opacity: 0; }
+}
+html.wink .egg-logo { animation: egg-wink 1.2s ease-in-out; }
+@keyframes egg-wink { 0%, 100% { transform: none; } 20%, 30% { transform: scaleY(.12); } 45% { transform: none; } 60% { transform: rotate(-12deg) scale(1.15); } }
+.egg-credits, .egg-credits-static { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: .35rem; text-align: center; color: #fff; padding: 0 1.5rem; }
+.egg-credits { top: 100%; animation: egg-roll 26s linear forwards; }
+.egg-credits-static { top: 50%; transform: translateY(-50%); }
+@keyframes egg-roll { to { transform: translateY(calc(-100% - 100vh)); } }

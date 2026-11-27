@@ -6,7 +6,7 @@
 
 Made by Ilias Belkhou (CBNO, Knoxec).
 
-Observer turns a lesson, meeting or interview into a transcript and then into study notes: a summary, key terms, practice questions and flashcards to review. Everything runs on your own laptop. Whisper (whisper.cpp) does the speech recognition, Ollama runs the language model and Typst makes the PDF. No audio or text goes to the cloud.
+Observer listens along and writes out what is said: a lesson, a meeting, an interview, a podcast or a video. Then it turns that into something useful for who you are. Students get study notes with practice questions and flashcards, teachers a lesson report with test questions, employees meeting notes with decisions and action items, researchers and journalists themes and quotes, and creators show notes. Everything runs on your own laptop. Whisper (whisper.cpp) does the speech recognition, Ollama runs the language model and Typst makes the PDF. No audio or text goes to the cloud.
 
 Works on Windows, macOS and Linux, in English, Dutch, French, German and Arabic.
 

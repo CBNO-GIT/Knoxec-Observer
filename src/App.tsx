@@ -16,6 +16,7 @@ import Settings from "./screens/Settings";
 import Live from "./screens/Live";
 import Onboarding from "./screens/Onboarding";
 import Tour from "./components/Tour";
+import { egg, EggLayer, onEgg } from "./eggs";
 import Subjects from "./screens/Subjects";
 import Repeat from "./screens/Repeat";
 import Ask from "./screens/Ask";
@@ -46,8 +47,6 @@ export default function App() {
   const [items, setItems] = useState<Summary[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [liveRunning, setLiveRunning] = useState(false);
-  const [cutieToast, setCutieToast] = useState<string | null>(null);
-  const toastTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     liveApi.status().then((s) => setLiveRunning(s.running)).catch(() => {});
@@ -94,6 +93,7 @@ export default function App() {
         onboarded: saved.onboarded ?? existingUser,
         toured: saved.toured ?? false,
         cutie: saved.cutie ?? false,
+        hacker: saved.hacker ?? false,
         denoise: saved.denoise ?? false,
         glossary: saved.glossary ?? {},
         templateId: saved.templateId ?? "",
@@ -150,10 +150,11 @@ export default function App() {
     el.classList.toggle("wide-spacing", !!r?.appWide && r.wide);
   }, [prefs?.reading]);
 
-  // Easter egg: roze thema.
+  // Easter eggs: roze en groen thema.
   useEffect(() => {
     document.documentElement.classList.toggle("cutie", !!prefs?.cutie);
-  }, [prefs?.cutie]);
+    document.documentElement.classList.toggle("hacker", !!prefs?.hacker);
+  }, [prefs?.cutie, prefs?.hacker]);
 
   const i18n = useMemo(() => makeI18n(prefs?.appLang ?? "nl", prefs?.role ?? "student"), [prefs?.appLang, prefs?.role]);
   // Taal en leesrichting op <html>: Arabisch van rechts naar links, ook voor schermlezers en voorlezen.
@@ -166,11 +167,34 @@ export default function App() {
   const toggleCutie = () => {
     if (!prefs) return;
     const on = !prefs.cutie;
-    setPrefs({ ...prefs, cutie: on });
-    setCutieToast(on ? t("cutiepromax geactiveerd 💖") : t("cutiepromax uitgeschakeld"));
-    window.clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => setCutieToast(null), 3000);
+    setPrefs({ ...prefs, cutie: on, hacker: false });
+    egg({ kind: "toast", text: on ? t("cutiepromax geactiveerd 💖") : t("cutiepromax uitgeschakeld") });
   };
+
+  // Hackerthema (typ "knoxec"): de nieuwste prefs via een ref, want de luisteraar blijft staan.
+  const prefsRef = useRef(prefs);
+  prefsRef.current = prefs;
+  useEffect(
+    () =>
+      onEgg((e) => {
+        const p = prefsRef.current;
+        if (e.kind !== "hacker" || !p) return;
+        const on = !p.hacker;
+        setPrefs({ ...p, hacker: on, cutie: false });
+        egg({ kind: "toast", text: on ? t("Hackermodus aan. Knoxec keurt dit goed.") : t("Hackermodus uit.") });
+      }),
+    [t],
+  );
+
+  // Verjaardag: Observer kwam online op 26 november 2026.
+  useEffect(() => {
+    if (!prefs?.onboarded) return;
+    const now = new Date();
+    if (now.getMonth() !== 10 || now.getDate() !== 26) return;
+    const years = now.getFullYear() - 2026;
+    const timer = window.setTimeout(() => egg({ kind: "toast", text: years > 0 ? t("Observer bestaat vandaag {n} jaar. 🎂", { n: years }) : t("Vandaag is Observer online gekomen. 🎂") }), 3500);
+    return () => window.clearTimeout(timer);
+  }, [prefs?.onboarded]);
 
   const go = (s: Screen) => {
     setScreen(s);
@@ -248,7 +272,10 @@ export default function App() {
                 <CalendarClock className="size-4 shrink-0 text-sky-300" />
                 <div className="min-w-0 flex-1">
                   <div className="font-medium text-sky-100">{t("Je les begint: {name}", { name: lesson.summary })}</div>
-                  <div className="text-xs text-sky-200/70">{localDate(lesson.start).toLocaleTimeString(i18n.locale, { hour: "2-digit", minute: "2-digit" })}{lesson.location ? ` · ${lesson.location}` : ""}</div>
+                  <div className="text-xs text-sky-200/70">
+                    {localDate(lesson.start).toLocaleTimeString(i18n.locale, { hour: "2-digit", minute: "2-digit" })}{lesson.location ? ` · ${lesson.location}` : ""}
+                    {localDate(lesson.start).getDay() === 1 && localDate(lesson.start).getHours() < 9 ? ` · ${t("Maandagochtend. Sterkte.")}` : ""}
+                  </div>
                 </div>
                 <Button size="sm" variant="primary" onClick={() => { setLiveSubject(lesson.summary); setDismissed((d) => [...d, lesson.start + lesson.summary]); go("live"); }}><Mic /> {t("Live opnemen")}</Button>
                 <Button size="sm" variant="ghost" onClick={() => setDismissed((d) => [...d, lesson.start + lesson.summary])}>{t("Niet nu")}</Button>
@@ -274,11 +301,7 @@ export default function App() {
         {!prefs.toured && screen !== "setup" && (
           <Tour name={prefs.credit} mac={state.platform === "macos"} onDone={() => setPrefs({ ...prefs, toured: true })} />
         )}
-        {cutieToast && (
-          <div className="fixed bottom-5 end-5 z-50 rounded-lg border border-line bg-elevated px-4 py-2.5 text-[13px] shadow-2xl shadow-black/50">
-            {cutieToast}
-          </div>
-        )}
+        <EggLayer />
       </div>
     </I18nProvider>
   );

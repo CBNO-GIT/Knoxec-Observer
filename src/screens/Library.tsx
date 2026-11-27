@@ -136,7 +136,12 @@ export default function Library({ items, reload, onOpen, go, query, setQuery }: 
             icon={FolderOpen}
             title={items.length === 0 ? t("Nog geen {items}", { items: r.items }) : t("Niets in deze weergave")}
             description={items.length === 0 ? t("Begin bij ‘{newItem}’ of ‘Live opnemen’. Alles verschijnt dan hier.", { newItem: r.newItem }) : t("Kies een andere filter bovenaan.")}
-            action={items.length === 0 ? <Button size="sm" onClick={() => go("home")}>{r.newItem}</Button> : undefined}
+            action={items.length === 0 ? (
+              <div className="flex gap-2">
+                <Button size="sm" onClick={() => go("home")}>{r.newItem}</Button>
+                <Button size="sm" onClick={() => setReceiving(true)}><Download /> {t("Ontvangen van een klasgenoot")}</Button>
+              </div>
+            ) : undefined}
           />
         ) : (
           <table className="w-full table-fixed text-[13px]">

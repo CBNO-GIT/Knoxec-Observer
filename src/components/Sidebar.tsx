@@ -6,6 +6,8 @@ import { cn } from "../lib/cn";
 import type { Screen } from "../types";
 import { Dot } from "./ui";
 import { useI18n } from "../i18n";
+import { egg } from "../eggs";
+import { useRef } from "react";
 
 interface Props {
   screen: Screen;
@@ -52,12 +54,22 @@ export default function Sidebar({ screen, go, libraryCount, dueCount, subjectCou
     },
   ];
   const fallbackName = role.id === "other" ? t("Gebruiker") : r.label;
+  // Zeven keer op het versienummer klikken: de aftiteling (zoals de ontwikkelaarsopties op Android).
+  const clicks = useRef<number[]>([]);
+  const versionClick = () => {
+    const now = Date.now();
+    clicks.current = [...clicks.current.filter((c) => now - c < 3000), now];
+    if (clicks.current.length >= 7) {
+      clicks.current = [];
+      egg({ kind: "credits" });
+    }
+  };
   return (
     <aside className="fixed inset-y-0 start-0 z-20 flex w-60 flex-col border-e border-line bg-panel">
       <div className="flex h-12 items-center gap-2.5 border-b border-line px-4">
-        <img src={logo} alt="" className="size-6 rounded-md ring-1 ring-line" />
+        <img src={logo} alt="" className="egg-logo size-6 rounded-md ring-1 ring-line" />
         <span className="text-[13px] font-semibold tracking-tight">{BRAND.name}</span>
-        <span className="ms-auto rounded border border-line px-1.5 font-mono text-[10px] text-faint">v{BRAND.version}</span>
+        <span className="ms-auto select-none rounded border border-line px-1.5 font-mono text-[10px] text-faint" onClick={versionClick}>v{BRAND.version}</span>
       </div>
 
       <nav className="flex-1 space-y-5 overflow-y-auto px-2 py-4">

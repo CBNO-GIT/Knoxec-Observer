@@ -5,6 +5,7 @@ import SubjectFields from "../components/SubjectFields";
 import RolePicker from "../components/RolePicker";
 import { cn } from "../lib/cn";
 import { useI18n } from "../i18n";
+import { egg, saysExam } from "../eggs";
 import type { InputDevice, OwnNote, Prefs, RoleId, Screen, Segment, SetupState, StageEvent, Summary } from "../types";
 import { Alert, Badge, Button, Card, CardHeader, EmptyState, Input, Kbd, Label, PageHeader, Progress, Select } from "../components/ui";
 
@@ -81,6 +82,9 @@ export default function Live({ state, prefs, setPrefs, onOpen, go, items, initia
   const [draft, setDraft] = useState("");
   const [markFlash, setMarkFlash] = useState<number | null>(null);
   const [catchUp, setCatchUp] = useState<{ loading: boolean; text: string | null; error: string | null; at: number } | null>(null);
+  // Easter eggs tijdens een opname.
+  const eggs = useRef({ examAt: 0, important: [] as number[], missed: 0, long: false, lastSpeech: Date.now(), silent: false });
+  const examRef = useRef<() => void>(() => {});
   const flashTimer = useRef<number | undefined>(undefined);
   const scroller = useRef<HTMLDivElement>(null);
   const stick = useRef(true);
@@ -111,7 +115,14 @@ export default function Live({ state, prefs, setPrefs, onOpen, go, items, initia
     });
     const unLive = onLive((e) => {
       if (e.type === "level") { setLevel(e.level); setElapsed(e.elapsed_ms); }
-      else if (e.type === "segments") { setSegments((prev) => [...prev, ...e.segments]); setQuiet(0); }
+      else if (e.type === "segments") {
+        setSegments((prev) => [...prev, ...e.segments]);
+        setQuiet(0);
+        eggs.current.lastSpeech = Date.now();
+        eggs.current.silent = false;
+        // "Dit komt op het examen": vanzelf als belangrijk markeren.
+        if (e.segments.some((x) => saysExam(x.text))) examRef.current();
+      }
       else if (e.type === "quiet") setQuiet((n) => n + 1);
       else if (e.type === "busy") setBusy(e.busy);
       else if (e.type === "error") setError(e.message);
@@ -144,6 +155,7 @@ export default function Live({ state, prefs, setPrefs, onOpen, go, items, initia
     setOwnNotes([]);
     setDraft("");
     setCatchUp(null);
+    eggs.current = { examAt: 0, important: [], missed: 0, long: false, lastSpeech: Date.now(), silent: false };
     const newTitle = defaultTitle(subject, locale, r.item);
     setTitle(newTitle);
     setDeviceName(selectedMic ? micLabel(selectedMic) : t("Standaardmicrofoon"));
@@ -198,7 +210,14 @@ export default function Live({ state, prefs, setPrefs, onOpen, go, items, initia
     }
   }
 
-  async function mark() {
+  async function mark(auto = false) {
+    if (!auto) {
+      // Tien keer "Belangrijk" in één minuut.
+      const now = Date.now();
+      const recent = [...eggs.current.important.filter((x) => now - x < 60000), now];
+      eggs.current.important = recent.length >= 10 ? [] : recent;
+      if (recent.length >= 10) egg({ kind: "toast", text: t("Alles belangrijk? Dan is niets belangrijk.") });
+    }
     try {
       const at = await liveApi.mark();
       setMarks((m) => (m.some((x) => Math.abs(x - at) <= 3000) ? m : [...m, at]));
@@ -211,6 +230,8 @@ export default function Live({ state, prefs, setPrefs, onOpen, go, items, initia
   }
 
   async function missed() {
+    eggs.current.missed += 1;
+    if (eggs.current.missed === 5) egg({ kind: "toast", text: t("Eerlijk? Alles.") });
     const at = elapsed;
     setCatchUp({ loading: true, text: null, error: null, at });
     try {
@@ -220,6 +241,34 @@ export default function Live({ state, prefs, setPrefs, onOpen, go, items, initia
       setCatchUp({ loading: false, text: null, error: errText(e), at });
     }
   }
+
+  examRef.current = () => {
+    const now = Date.now();
+    if (now - eggs.current.examAt < 30000) return;
+    eggs.current.examAt = now;
+    mark(true);
+    egg({ kind: "toast", text: t("Genoteerd. 📌") });
+  };
+
+  // Lang opnemen, of lang niets horen.
+  useEffect(() => {
+    if (phase === "recording" && elapsed >= 3 * 3600 * 1000 && !eggs.current.long) {
+      eggs.current.long = true;
+      egg({ kind: "toast", text: t("Respect. Of ben je in slaap gevallen?") });
+    }
+  }, [elapsed, phase]);
+  useEffect(() => {
+    if (phase !== "recording") return;
+    const id = window.setInterval(() => {
+      const g = eggs.current;
+      if (paused) { g.lastSpeech = Date.now(); return; }
+      if (!g.silent && Date.now() - g.lastSpeech > 10 * 60 * 1000) {
+        g.silent = true;
+        egg({ kind: "toast", text: t("Hallo? Is de les al gedaan?") });
+      }
+    }, 30000);
+    return () => window.clearInterval(id);
+  }, [phase, paused]);
 
   // Sneltoets B = belangrijk (niet als je in een tekstveld typt).
   const markRef = useRef(mark);
@@ -270,7 +319,7 @@ export default function Live({ state, prefs, setPrefs, onOpen, go, items, initia
             <Button variant="primary" disabled={!canRecord || mics?.length === 0} onClick={start}><Mic /> {t("Start opname")}</Button>
           ) : recording ? (
             <>
-              <Button onClick={mark} title={t("Markeer wat net gezegd werd als belangrijk (sneltoets B)")}><Star className={cn(markFlash !== null && "fill-amber-400 text-amber-400")} /> {t("Belangrijk")}</Button>
+              <Button onClick={() => mark()} title={t("Markeer wat net gezegd werd als belangrijk (sneltoets B)")}><Star className={cn(markFlash !== null && "fill-amber-400 text-amber-400")} /> {t("Belangrijk")}</Button>
               <Button onClick={missed} disabled={!canNotes || catchUp?.loading} title={canNotes ? t("Samenvatting van de laatste 5 minuten") : t("Ollama of het taalmodel is nog niet klaar.")}>
                 {catchUp?.loading ? <LoaderCircle className="animate-spin" /> : <History />} {t("Wat heb ik gemist?")}
               </Button>

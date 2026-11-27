@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
-import { AudioLines, Check, ChevronRight, Circle, FileAudio, LoaderCircle, Mic, Plus, Sparkles, TriangleAlert, X } from "lucide-react";
+import { AudioLines, Check, ChevronRight, Circle, Download, FileAudio, LoaderCircle, Mic, Plus, Sparkles, TriangleAlert, X } from "lucide-react";
 import { api, DOC_EXT, errText, fmtDateTime, glossaryKey, LANGS, onStage, promptLang, subjectsOf, templateFor, whisperHint } from "../api";
 import SubjectFields from "../components/SubjectFields";
 import RolePicker from "../components/RolePicker";
+import { ReceiveDialog } from "../components/Share";
 import { cn } from "../lib/cn";
 import { useI18n } from "../i18n";
 import type { Prefs, RoleId, Screen, SetupState, StageEvent, Summary } from "../types";
@@ -27,6 +28,7 @@ export default function Home({ state, prefs, setPrefs, items, onOpen, go, ready 
   const { t, r, locale, lang } = useI18n();
   const STEPS = [t("Audio inlezen"), t("Transcriberen"), t("Samenvatten"), t("{output} opstellen", { output: r.output })];
   const [file, setFile] = useState<string | null>(null);
+  const [receiving, setReceiving] = useState(false);
   const [subject, setSubject] = useState("");
   const [docs, setDocs] = useState<string[]>([]);
   const [role, setRole] = useState<RoleId>(prefs.role);
@@ -102,11 +104,14 @@ export default function Home({ state, prefs, setPrefs, items, onOpen, go, ready 
         description={t("Zet een opname om in een transcript en {output}, of neem live op.", { output: r.output.toLowerCase() })}
         actions={
           <>
+            <Button onClick={() => setReceiving(true)} disabled={busy} title={t("Ontvangen van een klasgenoot")}><Download /> {t("Ontvangen")}</Button>
             <Button onClick={() => go("live")} disabled={busy}><Mic /> {t("Live opnemen")}</Button>
             <Button variant="primary" onClick={pick} disabled={busy}><Plus /> {t("Bestand kiezen")}</Button>
           </>
         }
       />
+
+      {receiving && <ReceiveDialog onClose={() => setReceiving(false)} onReceived={(it) => { setReceiving(false); onOpen(it.id); }} />}
 
       {!ready && (
         <Alert tone="warning" icon={TriangleAlert} className="mb-4">

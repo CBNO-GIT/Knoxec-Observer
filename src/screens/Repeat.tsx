@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { CalendarClock, LoaderCircle, Repeat as RepeatIcon, Sparkles, Trophy } from "lucide-react";
+import { CalendarClock, LoaderCircle, Moon, Repeat as RepeatIcon, Sparkles, Trophy } from "lucide-react";
 import { api, errText, fmtDateTime, fmtInterval, subjectsOf } from "../api";
 import { useI18n } from "../i18n";
 import { cn } from "../lib/cn";
@@ -96,6 +96,10 @@ export default function Repeat({ prefs, items, go, onChanged }: Props) {
         }
       />
       {error && <Alert tone="danger" className="mb-4">{error}</Alert>}
+      {/* Tussen 1 en 5 uur 's nachts. */}
+      {new Date().getHours() >= 1 && new Date().getHours() < 5 && (
+        <Alert icon={Moon} className="mb-4">{t("Het is {time}. Je kaartjes lopen niet weg. Ga slapen.", { time: new Date().toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }) })}</Alert>
+      )}
 
       {queue && (
         <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">

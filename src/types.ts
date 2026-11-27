@@ -118,6 +118,8 @@ export interface Prefs {
   toured: boolean;
   /** Easter egg. */
   cutie: boolean;
+  /** Easter egg: groen hackerthema (typ "knoxec" in de zoekbalk). */
+  hacker: boolean;
   /** Ruisonderdrukking vóór Whisper. */
   denoise: boolean;
   /** Vaktermen per vak (sleutel: vak in kleine letters). */

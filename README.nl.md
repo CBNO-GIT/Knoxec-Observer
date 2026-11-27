@@ -6,7 +6,7 @@
 
 Gemaakt door Ilias Belkhou (CBNO, Knoxec).
 
-Observer zet een les, vergadering of interview om in een transcript en maakt er leerstof van: een samenvatting, kernbegrippen, oefenvragen en kaartjes om te herhalen. Alles draait op je eigen laptop. Whisper (whisper.cpp) doet de spraakherkenning, Ollama het taalmodel en Typst de PDF. Er gaat geen audio of tekst naar de cloud.
+Observer luistert mee en schrijft uit wat er gezegd wordt: een les, een vergadering, een interview, een podcast of een video. Daarna maakt het er iets bruikbaars van dat past bij wie je bent. Studenten krijgen leerstof met oefenvragen en kaartjes om te herhalen, docenten een lesverslag met toetsvragen, werknemers notulen met beslissingen en actiepunten, onderzoekers en journalisten thema's en citaten, en makers shownotes. Alles draait op je eigen laptop. Whisper (whisper.cpp) doet de spraakherkenning, Ollama het taalmodel en Typst de PDF. Er gaat geen audio of tekst naar de cloud.
 
 Werkt op Windows, macOS en Linux, in het Nederlands, Engels, Frans, Duits en Arabisch.
 
