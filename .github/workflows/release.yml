@@ -10,6 +10,10 @@
 #   variabele SIGNPATH_APP_CONFIG        standaard app        (.signpath/artifact-configurations/app.xml)
 #   variabele SIGNPATH_INSTALLER_CONFIG  standaard installer  (.signpath/artifact-configurations/installer.xml)
 # Zonder SIGNPATH_ORGANIZATION_ID bouwt de workflow de Windows-installer zoals vroeger, zonder handtekening.
+#
+# Microsoft Store: de Windows-job maakt ook een MSIX-pakket (artefact "observer-msix"), zie docs/MICROSOFT-STORE.md.
+#   variabelen MSIX_IDENTITY_NAME, MSIX_PUBLISHER, MSIX_PUBLISHER_DISPLAY_NAME (uit Partner Center)
+#   variabele  MSIX_DISPLAY_NAME (de naam die je in Partner Center gereserveerd hebt, standaard Observer)
 name: Release
 
 on:
@@ -265,6 +269,35 @@ jobs:
           name: observer-windows
           path: out/Observer-Windows-setup.exe
           retention-days: 7
+          if-no-files-found: error
+
+      # Microsoft Store: hetzelfde programma als MSIX-pakket. De Store ondertekent het zelf.
+      # Zonder de variabelen MSIX_IDENTITY_NAME, MSIX_PUBLISHER en MSIX_PUBLISHER_DISPLAY_NAME
+      # (uit Partner Center, zie docs/MICROSOFT-STORE.md) wordt het een testpakket.
+      # Lukt dit niet, dan gaat de gewone release gewoon door.
+      - name: MSIX-pakket voor de Microsoft Store bouwen
+        continue-on-error: true
+        env:
+          IDENTITY_NAME: ${{ vars.MSIX_IDENTITY_NAME }}
+          PUBLISHER: ${{ vars.MSIX_PUBLISHER }}
+          PUBLISHER_DISPLAY_NAME: ${{ vars.MSIX_PUBLISHER_DISPLAY_NAME }}
+          DISPLAY_NAME: ${{ vars.MSIX_DISPLAY_NAME }}
+        run: |
+          $opts = @{ OutDir = "$env:RUNNER_TEMP\msix" }
+          if ($env:IDENTITY_NAME) { $opts.IdentityName = $env:IDENTITY_NAME }
+          if ($env:PUBLISHER) { $opts.Publisher = $env:PUBLISHER }
+          if ($env:PUBLISHER_DISPLAY_NAME) { $opts.PublisherDisplayName = $env:PUBLISHER_DISPLAY_NAME }
+          if ($env:DISPLAY_NAME) { $opts.DisplayName = $env:DISPLAY_NAME }
+          if (-not $env:IDENTITY_NAME) { Write-Host '::warning::Geen Store-gegevens ingesteld: dit MSIX-pakket is alleen een test en kan niet naar de Store.' }
+          ./scripts/build-msix.ps1 @opts
+
+      - name: MSIX-pakket bewaren (downloaden voor Partner Center)
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: observer-msix
+          path: ${{ runner.temp }}/msix/*.msix
+          retention-days: 30
           if-no-files-found: error
 
   # Pas als de andere builds klaar zijn: dan bestaat de concept-release zeker al.

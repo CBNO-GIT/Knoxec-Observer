@@ -301,6 +301,7 @@ Observer is een applicatie, geen framework: hij is gebouwd óp frameworks (Tauri
 - [ ] Naam "Observer" is generiek: merkonderzoek doen vóór iets commercieels
 - [ ] Windows-ondertekening via SignPath Foundation (gratis voor open source): workflow, hulpscript en Code signing policy staan klaar. Nog te doen: aanvraag indienen, en na goedkeuring de instellingen in GitHub zetten.
 - [ ] Mac-ondertekening (betalend Apple Developer Program) pas als het groter wordt
+- [ ] Microsoft Store (gratis, Microsoft ondertekent, werkt met Smart App Control): MSIX-pakket, privacybeleid en uitleg staan klaar (docs/MICROSOFT-STORE.md). Nog te doen: lokaal testen, account maken, naam reserveren, indienen.
 
 ## Ontwikkelomgeving Ilias (Windows)
 

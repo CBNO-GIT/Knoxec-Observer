@@ -158,7 +158,14 @@ async fn install_ollama(app: AppHandle, state: St<'_>) -> Result<()> {
     let inst = platform_installer(&state.manifest)
         .ok_or_else(|| Error::Msg("Automatisch installeren wordt hier niet ondersteund. Installeer Ollama via https://ollama.com/download".into()))?
         .clone();
-    let dest = state.downloads_dir().join(&inst.file);
+    // In het Store-pakket (MSIX) komt de installer in de map Downloads van de gebruiker. Die valt
+    // buiten het pakket, zodat Ollama gewoon voor heel Windows geïnstalleerd wordt en niet in de
+    // afgeschermde map van Observer terechtkomt.
+    let dest = if is_packaged() {
+        app.path().download_dir().map_err(|e| Error::Msg(e.to_string()))?.join(&inst.file)
+    } else {
+        state.downloads_dir().join(&inst.file)
+    };
     let client = download::http_client()?;
     let app2 = app.clone();
     // Geen vaste controlesom: Ollama publiceert alleen "de nieuwste versie". Het bestand komt
@@ -177,8 +184,33 @@ async fn install_ollama(app: AppHandle, state: St<'_>) -> Result<()> {
 #[cfg(target_os = "windows")]
 fn launch_installer(path: &Path, _home: &Path) -> Result<()> {
     // Normale installer met venster: de gebruiker klikt er zelf doorheen.
-    std::process::Command::new(path).spawn()?;
+    if is_packaged() {
+        // Via Verkenner, zodat de installer buiten het Store-pakket draait.
+        std::process::Command::new("explorer.exe").arg(path).spawn()?;
+    } else {
+        std::process::Command::new(path).spawn()?;
+    }
     Ok(())
+}
+
+/// Draait Observer als MSIX-pakket (Microsoft Store)? Dan draait alles wat Observer zelf start in
+/// hetzelfde pakket mee, en zijn schrijfacties in AppData afgeschermd. Zie install_ollama,
+/// start_ollama en mcp_info.
+#[cfg(target_os = "windows")]
+fn is_packaged() -> bool {
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GetCurrentPackageFullName(length: *mut u32, name: *mut u16) -> i32;
+    }
+    const APPMODEL_ERROR_NO_PACKAGE: i32 = 15700;
+    let mut len = 0u32;
+    // Zonder buffer antwoordt Windows "buffer te klein" als er een pakket is, anders NO_PACKAGE.
+    unsafe { GetCurrentPackageFullName(&mut len, std::ptr::null_mut()) != APPMODEL_ERROR_NO_PACKAGE }
+}
+
+#[cfg(not(target_os = "windows"))]
+fn is_packaged() -> bool {
+    false
 }
 
 #[cfg(target_os = "macos")]
@@ -214,7 +246,12 @@ async fn start_ollama() -> Result<()> {
         if let Ok(local) = std::env::var("LOCALAPPDATA") {
             let exe = Path::new(&local).join("Programs").join("Ollama").join("ollama app.exe");
             if exe.exists() {
-                Command::new(exe).creation_flags(NO_WINDOW).spawn()?;
+                if is_packaged() {
+                    // Via Verkenner, zodat Ollama buiten het Store-pakket draait.
+                    Command::new("explorer.exe").arg(&exe).spawn()?;
+                } else {
+                    Command::new(exe).creation_flags(NO_WINDOW).spawn()?;
+                }
                 return Ok(());
             }
         }
@@ -939,9 +976,20 @@ fn open_link(url: String) -> Result<()> {
 /// Wat de gebruiker in Claude Desktop (of een andere MCP-app) moet invullen.
 #[tauri::command]
 fn mcp_info() -> McpInfo {
-    let exe = std::env::current_exe().map(|p| p.to_string_lossy().into_owned()).unwrap_or_default();
+    let exe = mcp_command();
     let config = serde_json::to_string_pretty(&serde_json::json!({ "mcpServers": { "observer": { "command": exe, "args": ["--mcp"] } } })).unwrap_or_default();
     McpInfo { command: exe, config }
+}
+
+/// Het programma dat Claude Desktop moet starten. In het Store-pakket is dat de alias observer.exe
+/// (zie packaging/msix): alleen zo draait de MCP-server in het pakket en ziet hij dezelfde bibliotheek.
+fn mcp_command() -> String {
+    if is_packaged() {
+        if let Some(local) = std::env::var_os("LOCALAPPDATA") {
+            return PathBuf::from(local).join("Microsoft").join("WindowsApps").join("observer.exe").to_string_lossy().into_owned();
+        }
+    }
+    std::env::current_exe().map(|p| p.to_string_lossy().into_owned()).unwrap_or_default()
 }
 
 // ---------- Notion en Todoist ----------

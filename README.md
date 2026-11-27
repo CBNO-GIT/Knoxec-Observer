@@ -162,6 +162,7 @@ Every text in the app is written in Dutch in the code, with a translation in `sr
 - The MCP server is off by default, can only read and doesn't listen on the network.
 - Whisper models are checked with SHA-256. The Ollama installer has no fixed hash, because Ollama only publishes its latest version. It comes from ollama.com over HTTPS.
 - Exported files (PDF, Word, Markdown) aren't encrypted.
+- The full privacy policy is in [PRIVACY.md](PRIVACY.md).
 
 ### Known limitations
 

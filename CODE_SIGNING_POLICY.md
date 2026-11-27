@@ -35,13 +35,7 @@ Everyone in these roles uses multi-factor authentication for GitHub and SignPath
 
 This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
 
-Observer has no accounts, no analytics and no telemetry. Recordings, transcripts and notes stay on your computer, stored encrypted. This is what Observer does on the network, each time only because you asked for it:
-
-- During setup it downloads the speech recognition models from Hugging Face and the Ollama installer from ollama.com. Through Ollama it downloads the language model.
-- It talks to Ollama on your own computer (`127.0.0.1`) to write notes.
-- When you share a lesson with a classmate, it goes over the local network, encrypted end to end (SPAKE2 and ChaCha20-Poly1305). There is no server in between.
-- When you link a calendar, Observer fetches that calendar link to show your next lessons.
-- When you connect Notion or Todoist and export a lesson, Observer sends it there. The keys are stored encrypted on your computer.
+The full privacy policy, with everything Observer does on the network, is in [PRIVACY.md](PRIVACY.md).
 
 ## Reporting a problem
 
