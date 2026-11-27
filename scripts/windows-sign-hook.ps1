@@ -43,6 +43,15 @@ if ($name -ieq 'observer.exe') {
   exit 0
 }
 
+# Geen programma (begint niet met "MZ")? Dan valt er niets te ondertekenen.
+$head = [byte[]]::new(2)
+$stream = [IO.File]::OpenRead($Path)
+try { $null = $stream.Read($head, 0, 2) } finally { $stream.Dispose() }
+if ($head[0] -ne 0x4D -or $head[1] -ne 0x5A) {
+  Write-Host "sign-hook: $name is geen programma, overgeslagen"
+  exit 0
+}
+
 # Wat overblijft, is de uninstaller die NSIS net gemaakt heeft.
 $kept = Join-Path $dir 'uninstall.exe'
 $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $Path).Hash
