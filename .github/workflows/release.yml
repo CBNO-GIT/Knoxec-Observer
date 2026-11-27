@@ -114,7 +114,7 @@ jobs:
           npx tauri build --bundles nsis
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           New-Item -ItemType Directory -Force out | Out-Null
-          $setup = Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
+          $setup = Get-ChildItem target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
           Copy-Item $setup.FullName out/Observer-Windows-setup.exe
 
       # Met SignPath, stap 1: alles bouwen zonder handtekening en de uninstaller opvangen.
@@ -154,9 +154,9 @@ jobs:
             exit 1
           }
           New-Item -ItemType Directory -Force unsigned-app | Out-Null
-          Copy-Item src-tauri/target/release/observer.exe unsigned-app/
+          Copy-Item target/release/observer.exe unsigned-app/
           Copy-Item "$env:OBSERVER_SIGN_DIR\uninstall.exe" unsigned-app/
-          Remove-Item -Recurse -Force src-tauri/target/release/bundle/nsis
+          Remove-Item -Recurse -Force target/release/bundle/nsis
 
       # Stap 2: SignPath ondertekent de app en de uninstaller. Wacht tot je de aanvraag goedkeurt (max. 1 uur).
       - name: App en uninstaller klaarzetten voor SignPath
@@ -197,7 +197,7 @@ jobs:
             Write-Host "$($file.Name): $($sig.Status), $($sig.SignerCertificate.Subject)"
             if ($sig.Status -ne 'Valid') { Write-Host "::error::$($file.Name) heeft geen geldige handtekening."; exit 1 }
           }
-          Copy-Item $exe.FullName src-tauri/target/release/observer.exe -Force
+          Copy-Item $exe.FullName target/release/observer.exe -Force
           New-Item -ItemType Directory -Force "$env:OBSERVER_SIGN_DIR\signed" | Out-Null
           Copy-Item $uninstaller.FullName "$env:OBSERVER_SIGN_DIR\signed\uninstall.exe" -Force
 
@@ -210,14 +210,14 @@ jobs:
           npx tauri bundle --bundles nsis --no-binary-patching --config "$env:RUNNER_TEMP\sign-hook.json"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           New-Item -ItemType Directory -Force unsigned-installer | Out-Null
-          $setup = Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
+          $setup = Get-ChildItem target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
           Copy-Item $setup.FullName unsigned-installer/Observer-Windows-setup.exe
           # Controle: de app in de installer moet exact de ondertekende app zijn.
           7z x unsigned-installer/Observer-Windows-setup.exe -o"$env:RUNNER_TEMP\installer-check" -y | Out-Null
           $inside = Get-ChildItem "$env:RUNNER_TEMP\installer-check" -Recurse -Filter observer.exe | Select-Object -First 1
           if (-not $inside) {
             Write-Host '::warning::Kon observer.exe niet terugvinden in de installer om te controleren.'
-          } elseif ((Get-FileHash $inside.FullName).Hash -ne (Get-FileHash src-tauri/target/release/observer.exe).Hash) {
+          } elseif ((Get-FileHash $inside.FullName).Hash -ne (Get-FileHash target/release/observer.exe).Hash) {
             Write-Host '::error::De app in de installer is niet de ondertekende app.'
             exit 1
           } else {

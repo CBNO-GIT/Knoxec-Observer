@@ -17,8 +17,13 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-if (-not $Exe) { $Exe = Join-Path $root 'src-tauri\target\release\observer.exe' }
-if (-not $OutDir) { $OutDir = Join-Path $root 'src-tauri\target\msix' }
+# Cargo-workspace: de build staat in target\ in de hoofdmap (src-tauri\target als reserve).
+if (-not $Exe) {
+  $Exe = Join-Path $root 'target\release\observer.exe'
+  $other = Join-Path $root 'src-tauri\target\release\observer.exe'
+  if (-not (Test-Path -LiteralPath $Exe) -and (Test-Path -LiteralPath $other)) { $Exe = $other }
+}
+if (-not $OutDir) { $OutDir = Join-Path $root 'target\msix' }
 # Het testpakket heet anders in het Startmenu, zodat je het niet verwart met de gewone installatie.
 if (-not $DisplayName) { $DisplayName = if ($IdentityName -eq 'CBNO.Observer.Test') { 'Observer (test)' } else { 'Observer' } }
 if (-not (Test-Path -LiteralPath $Exe)) { throw "Geen app gevonden op $Exe. Bouw eerst met: npm run tauri build" }
