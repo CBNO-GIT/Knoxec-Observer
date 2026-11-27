@@ -17,16 +17,22 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-# Cargo-workspace: de build staat in target\ in de hoofdmap (src-tauri\target als reserve).
-if (-not $Exe) {
-  $Exe = Join-Path $root 'target\release\observer.exe'
-  $other = Join-Path $root 'src-tauri\target\release\observer.exe'
-  if (-not (Test-Path -LiteralPath $Exe) -and (Test-Path -LiteralPath $other)) { $Exe = $other }
-}
-if (-not $OutDir) { $OutDir = Join-Path $root 'target\msix' }
+# Waar Cargo bouwt: vraag het aan Cargo zelf, want CARGO_TARGET_DIR of een config kan de map verleggen.
+$targetDir = $null
+try {
+  $meta = cargo metadata --format-version 1 --no-deps --manifest-path (Join-Path $root 'Cargo.toml') 2>$null | ConvertFrom-Json
+  $targetDir = $meta.target_directory
+} catch { }
+if (-not $targetDir) { $targetDir = Join-Path $root 'target' }
+if (-not $Exe) { $Exe = Join-Path $targetDir 'release\observer.exe' }
+if (-not $OutDir) { $OutDir = Join-Path $targetDir 'msix' }
 # Het testpakket heet anders in het Startmenu, zodat je het niet verwart met de gewone installatie.
 if (-not $DisplayName) { $DisplayName = if ($IdentityName -eq 'CBNO.Observer.Test') { 'Observer (test)' } else { 'Observer' } }
 if (-not (Test-Path -LiteralPath $Exe)) { throw "Geen app gevonden op $Exe. Bouw eerst met: npm run tauri build" }
+$built = (Get-Item -LiteralPath $Exe).LastWriteTime
+Write-Host "App: $Exe (gebouwd op $built)"
+$source = (Get-Item -LiteralPath (Join-Path $root 'src-tauri\src\lib.rs')).LastWriteTime
+if ($built -lt $source) { throw "Deze app is ouder dan de broncode (lib.rs van $source). Bouw eerst opnieuw met: npm run tauri build" }
 
 # Versie uit tauri.conf.json, met vier delen zoals MSIX het wil: 0.2.1 wordt 0.2.1.0.
 $conf = Get-Content -Raw (Join-Path $root 'src-tauri\tauri.conf.json') | ConvertFrom-Json
