@@ -27,8 +27,11 @@ Je hebt nodig: Windows 10 of 11, macOS 12 of nieuwer, of Linux (bv. Ubuntu 22.04
 ### Windows
 
 1. Klik op de knop "Windows" hierboven.
-2. Open het gedownloade bestand. Zie je een blauw venster "Windows heeft uw pc beschermd"? Klik dan op "Meer informatie" en daarna op "Toch uitvoeren". Dat komt doordat Observer nog geen betaald certificaat heeft.
-3. Klik op "Volgende" tot de installatie klaar is. Observer staat daarna in je startmenu en op je bureaublad.
+2. Waarschuwt je browser dat het bestand "niet vaak gedownload" wordt? Kies dan "Behouden". In Edge klik je op de drie puntjes naast de download, dan op "Behouden", "Meer weergeven" en "Toch behouden".
+3. Open het gedownloade bestand. Zie je een blauw venster "Windows heeft uw pc beschermd"? Klik dan op "Meer informatie" en daarna op "Toch uitvoeren". Dat komt doordat Observer nog niet digitaal ondertekend is.
+4. Klik op "Volgende" tot de installatie klaar is. Observer staat daarna in je startmenu en op je bureaublad.
+
+Staat er geen knop "Toch uitvoeren", of zegt Windows dat Smart App Control de app heeft geblokkeerd? Dan staat Smart App Control aan op je pc. Dat blokkeert elke app die niet ondertekend is, zonder uitzondering, dus ook Observer. Je kunt het uitzetten via Windows-beveiliging > App- en browserbeheer > Smart App Control-instellingen > Uit. Je pc is dan iets minder beschermd tegen onbekende apps, maar Microsoft Defender blijft gewoon werken. Zet je het later weer aan, dan blokkeert het Observer opnieuw. Op een laptop van school of werk kan de IT-dienst deze instelling vergrendeld hebben. Vraag het dan aan hen.
 
 ### Mac
 

@@ -27,8 +27,11 @@ You need Windows 10 or 11, macOS 12 or newer, or Linux (e.g. Ubuntu 22.04 or new
 ### Windows
 
 1. Click the "Windows" button above.
-2. Open the downloaded file. Do you see a blue window "Windows protected your PC"? Click "More info" and then "Run anyway". This happens because Observer doesn't have a paid certificate yet.
-3. Click "Next" until the setup is done. Observer is then in your Start menu and on your desktop.
+2. Does your browser warn that the file "isn't commonly downloaded"? Choose "Keep". In Edge, click the three dots next to the download, then "Keep", "Show more" and "Keep anyway".
+3. Open the downloaded file. Do you see a blue window "Windows protected your PC"? Click "More info" and then "Run anyway". This happens because Observer isn't digitally signed yet.
+4. Click "Next" until the setup is done. Observer is then in your Start menu and on your desktop.
+
+No "Run anyway" button, or does Windows say Smart App Control blocked the app? Then Smart App Control is on. It blocks every unsigned app with no exceptions, so Observer too. You can turn it off in Windows Security > App & browser control > Smart App Control settings > Off. Your PC is then a bit less protected against unknown apps, but Microsoft Defender keeps running. If you turn it back on later, it blocks Observer again. On a school or work laptop the IT department may have locked this setting. Ask them in that case.
 
 ### Mac
 
