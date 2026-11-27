@@ -69,7 +69,7 @@ if ($xml -match '\{\{') { throw 'Niet alle waarden in het manifest zijn ingevuld
 if ($Register) {
   # Losse map registreren: werkt alleen met Ontwikkelaarsmodus aan, zonder handtekening.
   Add-AppxPackage -Register (Join-Path $layout 'AppxManifest.xml')
-  Write-Host "Geregistreerd als testpakket $IdentityName $version. Start 'Observer' via het Startmenu."
+  Write-Host "Geregistreerd als testpakket $IdentityName $version. Start '$DisplayName' via het Startmenu."
   Write-Host 'Weghalen: Get-AppxPackage *Observer.Test* | Remove-AppxPackage'
   return
 }
