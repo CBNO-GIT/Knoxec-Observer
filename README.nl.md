@@ -22,6 +22,8 @@ Werkt op Windows, macOS en Linux, in het Nederlands, Engels, Frans, Duits en Ara
 
 Klik op de knop voor jouw computer: het bestand wordt meteen gedownload. Alle versies staan ook op de pagina [Releases](https://github.com/CBNO-GIT/Knoxec-Observer/releases/latest).
 
+Hoe de Windows-downloads ondertekend worden: [Code signing policy](CODE_SIGNING_POLICY.md) (in het Engels).
+
 Je hebt nodig: Windows 10 of 11, macOS 12 of nieuwer, of Linux (bv. Ubuntu 22.04 of nieuwer), minstens 8 GB werkgeheugen en ongeveer 5 GB vrije ruimte. Voor de installatie heb je één keer internet nodig, daarna werkt alles offline.
 
 ### Windows

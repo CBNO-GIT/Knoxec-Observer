@@ -299,7 +299,8 @@ Observer is een applicatie, geen framework: hij is gebouwd óp frameworks (Tauri
 - [ ] Vereenvoudigd icoon voor kleine formaten (16–32 px): alleen brein + microfoon, zonder fleur-de-lis-details
 - [ ] Taal kiezen: splash zegt "Your note-taking assistant" (Engels), app is Nederlands. Later eventueel Engelse app-versie.
 - [ ] Naam "Observer" is generiek: merkonderzoek doen vóór iets commercieels
-- [ ] Code-signing (Apple Developer, Windows-certificaat) pas als het groter wordt
+- [ ] Windows-ondertekening via SignPath Foundation (gratis voor open source): workflow, hulpscript en Code signing policy staan klaar. Nog te doen: aanvraag indienen, en na goedkeuring de instellingen in GitHub zetten.
+- [ ] Mac-ondertekening (betalend Apple Developer Program) pas als het groter wordt
 
 ## Ontwikkelomgeving Ilias (Windows)
 

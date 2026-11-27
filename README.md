@@ -22,6 +22,8 @@ Works on Windows, macOS and Linux, in English, Dutch, French, German and Arabic.
 
 Click the button for your computer and the file downloads right away. All versions are also on the [Releases](https://github.com/CBNO-GIT/Knoxec-Observer/releases/latest) page.
 
+How the Windows downloads are signed: [Code signing policy](CODE_SIGNING_POLICY.md).
+
 You need Windows 10 or 11, macOS 12 or newer, or Linux (e.g. Ubuntu 22.04 or newer), at least 8 GB of memory and about 5 GB of free space. You need internet once for the setup; after that everything works offline.
 
 ### Windows

@@ -1,5 +1,15 @@
 # Bouwt de app voor macOS, Windows en Linux en zet de installers op een GitHub Release.
 # Gebruik: maak een tag (bv. v0.1.0) en push die, of start de workflow handmatig.
+#
+# Windows-ondertekening met SignPath (gratis voor open source, zie CODE_SIGNING_POLICY.md) staat pas aan
+# zodra deze instellingen bestaan (Settings > Secrets and variables > Actions):
+#   variabele SIGNPATH_ORGANIZATION_ID   verplicht, zet de ondertekening aan
+#   geheim    SIGNPATH_API_TOKEN         verplicht
+#   variabele SIGNPATH_PROJECT_SLUG      standaard Knoxec-Observer
+#   variabele SIGNPATH_POLICY_SLUG       standaard release-signing
+#   variabele SIGNPATH_APP_CONFIG        standaard app        (.signpath/artifact-configurations/app.xml)
+#   variabele SIGNPATH_INSTALLER_CONFIG  standaard installer  (.signpath/artifact-configurations/installer.xml)
+# Zonder SIGNPATH_ORGANIZATION_ID bouwt de workflow de Windows-installer zoals vroeger, zonder handtekening.
 name: Release
 
 on:
@@ -9,6 +19,7 @@ on:
 
 permissions:
   contents: write
+  actions: read # SignPath haalt de bestanden op als workflow-artefact
 
 jobs:
   build:
@@ -26,11 +37,6 @@ jobs:
             args: "--target x86_64-apple-darwin --features metal"
             rust_targets: "x86_64-apple-darwin"
             asset_pattern: "Observer-Mac-Intel[ext]"
-          - name: Windows (standaard, werkt overal)
-            os: windows-latest
-            args: ""
-            rust_targets: ""
-            asset_pattern: "Observer-Windows[setup][ext]"
           # Ubuntu 22.04: een AppImage die daarop gebouwd is, draait ook op de meeste nieuwere Linux-versies.
           - name: Linux (AppImage en .deb)
             os: ubuntu-22.04
@@ -66,10 +72,215 @@ jobs:
         with:
           tagName: ${{ github.ref_name }}
           releaseName: "Observer ${{ github.ref_name }}"
-          releaseBody: "Download het bestand voor jouw systeem: Observer-Windows-setup.exe voor Windows, Observer-Mac-AppleChip.dmg (M1 of nieuwer) of Observer-Mac-Intel.dmg voor Mac, Observer-Linux.AppImage of Observer-Linux.deb voor Linux. Zie de readme voor de installatie-uitleg."
+          releaseBody: "Download het bestand voor jouw systeem: Observer-Windows-setup.exe voor Windows, Observer-Mac-AppleChip.dmg (M1 of nieuwer) of Observer-Mac-Intel.dmg voor Mac, Observer-Linux.AppImage of Observer-Linux.deb voor Linux. Zie de readme voor de installatie-uitleg. Code signing policy: https://github.com/${{ github.repository }}/blob/main/CODE_SIGNING_POLICY.md"
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}
           # Vaste namen zonder versienummer, zodat de downloadknoppen in de README altijd werken
           # (github.com/.../releases/latest/download/Observer-Windows-setup.exe).
           assetNamePattern: ${{ matrix.asset_pattern }}
+
+  # Windows apart, omdat SignPath de bestanden tussen het bouwen en het inpakken ondertekent.
+  windows:
+    name: Windows
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      SIGNPATH: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+
+      - run: npm ci
+
+      # Zonder SignPath: zoals vroeger, een installer zonder handtekening.
+      - name: Installer bouwen (zonder handtekening)
+        if: env.SIGNPATH != 'true'
+        run: |
+          npx tauri build --bundles nsis
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Force out | Out-Null
+          $setup = Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
+          Copy-Item $setup.FullName out/Observer-Windows-setup.exe
+
+      # Met SignPath, stap 1: alles bouwen zonder handtekening en de uninstaller opvangen.
+      - name: SignPath-instellingen controleren
+        if: env.SIGNPATH == 'true'
+        env:
+          TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+        run: |
+          if (-not $env:TOKEN) {
+            Write-Host '::error::SIGNPATH_ORGANIZATION_ID is ingesteld, maar het geheim SIGNPATH_API_TOKEN ontbreekt.'
+            exit 1
+          }
+          $version = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          Add-Content -Path $env:GITHUB_ENV -Value "OBSERVER_VERSION=$version"
+          Add-Content -Path $env:GITHUB_ENV -Value "OBSERVER_SIGN_DIR=$env:RUNNER_TEMP\observer-sign"
+          # Tauri geeft elk bestand dat het wil ondertekenen aan scripts/windows-sign-hook.ps1.
+          $hook = Join-Path $env:GITHUB_WORKSPACE 'scripts\windows-sign-hook.ps1'
+          $config = @{ bundle = @{ windows = @{ signCommand = @{ cmd = 'pwsh'; args = @('-NoProfile', '-NonInteractive', '-File', $hook, '%1') } } } }
+          $config | ConvertTo-Json -Depth 6 | Set-Content -Path "$env:RUNNER_TEMP\sign-hook.json"
+          Get-Content "$env:RUNNER_TEMP\sign-hook.json"
+
+      - name: App bouwen (nog zonder handtekening)
+        if: env.SIGNPATH == 'true'
+        run: |
+          npx tauri build --no-bundle
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Eerste installer bouwen om de uninstaller op te vangen
+        if: env.SIGNPATH == 'true'
+        env:
+          OBSERVER_SIGN_MODE: capture
+        run: |
+          npx tauri bundle --bundles nsis --no-binary-patching --config "$env:RUNNER_TEMP\sign-hook.json"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Test-Path "$env:OBSERVER_SIGN_DIR\uninstall.exe")) {
+            Write-Host '::error::Tauri gaf geen uninstaller door aan scripts/windows-sign-hook.ps1.'
+            exit 1
+          }
+          New-Item -ItemType Directory -Force unsigned-app | Out-Null
+          Copy-Item src-tauri/target/release/observer.exe unsigned-app/
+          Copy-Item "$env:OBSERVER_SIGN_DIR\uninstall.exe" unsigned-app/
+          Remove-Item -Recurse -Force src-tauri/target/release/bundle/nsis
+
+      # Stap 2: SignPath ondertekent de app en de uninstaller. Wacht tot je de aanvraag goedkeurt (max. 1 uur).
+      - name: App en uninstaller klaarzetten voor SignPath
+        if: env.SIGNPATH == 'true'
+        id: unsigned-app
+        uses: actions/upload-artifact@v4
+        with:
+          name: observer-windows-unsigned-app
+          path: unsigned-app/
+          retention-days: 1
+          if-no-files-found: error
+
+      - name: App en uninstaller laten ondertekenen (keur goed in SignPath)
+        if: env.SIGNPATH == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'Knoxec-Observer' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_APP_CONFIG || 'app' }}
+          github-artifact-id: ${{ steps.unsigned-app.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signed-app
+          parameters: |
+            version: "${{ env.OBSERVER_VERSION }}"
+
+      - name: Ondertekende app en uninstaller controleren
+        if: env.SIGNPATH == 'true'
+        run: |
+          Get-ChildItem signed-app -Recurse -Filter *.zip | ForEach-Object { Expand-Archive $_.FullName -DestinationPath signed-app -Force }
+          $exe = Get-ChildItem signed-app -Recurse -Filter observer.exe | Select-Object -First 1
+          $uninstaller = Get-ChildItem signed-app -Recurse -Filter uninstall.exe | Select-Object -First 1
+          foreach ($file in @($exe, $uninstaller)) {
+            if (-not $file) { Write-Host '::error::SignPath gaf niet alle bestanden terug.'; exit 1 }
+            $sig = Get-AuthenticodeSignature $file.FullName
+            Write-Host "$($file.Name): $($sig.Status), $($sig.SignerCertificate.Subject)"
+            if ($sig.Status -ne 'Valid') { Write-Host "::error::$($file.Name) heeft geen geldige handtekening."; exit 1 }
+          }
+          Copy-Item $exe.FullName src-tauri/target/release/observer.exe -Force
+          New-Item -ItemType Directory -Force "$env:OBSERVER_SIGN_DIR\signed" | Out-Null
+          Copy-Item $uninstaller.FullName "$env:OBSERVER_SIGN_DIR\signed\uninstall.exe" -Force
+
+      # Stap 3: de installer opnieuw bouwen, nu met de ondertekende app en uninstaller erin.
+      - name: Installer bouwen met de ondertekende bestanden
+        if: env.SIGNPATH == 'true'
+        env:
+          OBSERVER_SIGN_MODE: inject
+        run: |
+          npx tauri bundle --bundles nsis --no-binary-patching --config "$env:RUNNER_TEMP\sign-hook.json"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Force unsigned-installer | Out-Null
+          $setup = Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
+          Copy-Item $setup.FullName unsigned-installer/Observer-Windows-setup.exe
+          # Controle: de app in de installer moet exact de ondertekende app zijn.
+          7z x unsigned-installer/Observer-Windows-setup.exe -o"$env:RUNNER_TEMP\installer-check" -y | Out-Null
+          $inside = Get-ChildItem "$env:RUNNER_TEMP\installer-check" -Recurse -Filter observer.exe | Select-Object -First 1
+          if (-not $inside) {
+            Write-Host '::warning::Kon observer.exe niet terugvinden in de installer om te controleren.'
+          } elseif ((Get-FileHash $inside.FullName).Hash -ne (Get-FileHash src-tauri/target/release/observer.exe).Hash) {
+            Write-Host '::error::De app in de installer is niet de ondertekende app.'
+            exit 1
+          } else {
+            Write-Host 'De app in de installer is de ondertekende app.'
+          }
+
+      # Stap 4: SignPath ondertekent de installer. Weer goedkeuren in SignPath.
+      - name: Installer klaarzetten voor SignPath
+        if: env.SIGNPATH == 'true'
+        id: unsigned-installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: observer-windows-unsigned-installer
+          path: unsigned-installer/
+          retention-days: 1
+          if-no-files-found: error
+
+      - name: Installer laten ondertekenen (keur goed in SignPath)
+        if: env.SIGNPATH == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'Knoxec-Observer' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_INSTALLER_CONFIG || 'installer' }}
+          github-artifact-id: ${{ steps.unsigned-installer.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signed-installer
+          parameters: |
+            version: "${{ env.OBSERVER_VERSION }}"
+
+      - name: Ondertekende installer controleren
+        if: env.SIGNPATH == 'true'
+        run: |
+          Get-ChildItem signed-installer -Recurse -Filter *.zip | ForEach-Object { Expand-Archive $_.FullName -DestinationPath signed-installer -Force }
+          $setup = Get-ChildItem signed-installer -Recurse -Filter Observer-Windows-setup.exe | Select-Object -First 1
+          if (-not $setup) { Write-Host '::error::SignPath gaf de installer niet terug.'; exit 1 }
+          $sig = Get-AuthenticodeSignature $setup.FullName
+          Write-Host "$($setup.Name): $($sig.Status), $($sig.SignerCertificate.Subject)"
+          if ($sig.Status -ne 'Valid') { Write-Host '::error::De installer heeft geen geldige handtekening.'; exit 1 }
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item $setup.FullName out/Observer-Windows-setup.exe
+
+      - name: Installer bewaren voor de release
+        uses: actions/upload-artifact@v4
+        with:
+          name: observer-windows
+          path: out/Observer-Windows-setup.exe
+          retention-days: 7
+          if-no-files-found: error
+
+  # Pas als de andere builds klaar zijn: dan bestaat de concept-release zeker al.
+  publish-windows:
+    name: Windows-installer op de release zetten
+    needs: [build, windows]
+    if: always() && needs.windows.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: observer-windows
+          path: out
+
+      - name: Uploaden naar de release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: gh release upload "$TAG" out/Observer-Windows-setup.exe --clobber --repo "$GITHUB_REPOSITORY"
