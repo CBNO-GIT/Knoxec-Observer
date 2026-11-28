@@ -21,7 +21,7 @@ Only for these things, and each time because you asked for it:
 
 - During setup, Observer downloads the speech recognition models from Hugging Face and the Ollama installer from ollama.com. Through Ollama it downloads the language model.
 - To write notes, Observer talks to Ollama on your own computer (`127.0.0.1`). Nothing goes to the internet.
-- When you share something with someone, it goes straight from one computer to the other on the same network, encrypted end to end. There is no server in between.
+- When you share something with someone, it goes straight from one computer to the other on the same network, encrypted end to end. There is no server in between. How this works: [docs/SHARING.md](docs/SHARING.md).
 - If you add a calendar link for your timetable, Observer fetches it to show your next lessons.
 - If you connect Notion or Todoist, Observer sends a lesson there when you export it. From then on, their privacy policies apply to that lesson.
 - If you turn on the MCP server, an AI app on your computer that you connect yourself (for example Claude Desktop) can read your lessons. Observer sends nothing on its own. What that app does with it is covered by its own privacy policy.
@@ -51,7 +51,7 @@ Alleen hiervoor, en telkens omdat jij erom vroeg:
 
 - Bij de installatie downloadt Observer de modellen voor spraakherkenning van Hugging Face en de installer van Ollama van ollama.com. Via Ollama komt het taalmodel binnen.
 - Om leerstof te maken, praat Observer met Ollama op je eigen computer (`127.0.0.1`). Er gaat niets naar het internet.
-- Als je iets deelt met iemand, gaat het rechtstreeks van de ene computer naar de andere op hetzelfde netwerk, versleuteld van begin tot eind. Er zit geen server tussen.
+- Als je iets deelt met iemand, gaat het rechtstreeks van de ene computer naar de andere op hetzelfde netwerk, versleuteld van begin tot eind. Er zit geen server tussen. Hoe dat werkt: [docs/SHARING.nl.md](docs/SHARING.nl.md).
 - Als je een agendalink voor je lesrooster toevoegt, haalt Observer die op om je volgende lessen te tonen.
 - Als je Notion of Todoist koppelt, stuurt Observer een les daarheen wanneer je exporteert. Vanaf dan geldt hun privacybeleid voor die les.
 - Als je de MCP-server aanzet, kan een AI-app op je computer die je zelf koppelt (bijvoorbeeld Claude Desktop) je lessen lezen. Observer stuurt zelf niets door. Wat die app ermee doet, staat in haar eigen privacybeleid.

@@ -237,6 +237,7 @@ const EN: Record<string, string> = {
   "Het volgende kaartje is aan de beurt op {date}.": "The next card is due on {date}.",
   "Hier begin je: sleep een opname of video in het venster of kies een bestand. Observer schrijft alles uit en maakt er {result} van.": "Start here: drag a recording or video into the window, or choose a file. Observer transcribes it and turns it into {result}.",
   "Highlights": "Highlights",
+  "Hoe werkt het?": "How does it work?",
   "Hoofdrol": "Main role",
   "Huisstijl overgenomen uit Word: kleur, lettertype, kop- en voettekst en logo. Controleer en bewaar.": "House style taken from Word: colour, font, header, footer and logo. Check and save.",
   "Iedereen mag eten van de fruitboom.": "Everyone can eat from the fruit tree.",

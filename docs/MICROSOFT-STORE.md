@@ -60,7 +60,7 @@ Op je eigen pc, na `npm run tauri build`:
 scripts\build-msix.ps1 -Store
 ```
 
-Het pakket komt in de map `msix` naast je build (het script toont het pad), bijvoorbeeld `Observer_0.2.2.0_x64.msix`.
+Het pakket komt in de map `msix` naast je build (het script toont het pad), bijvoorbeeld `Observer_0.2.3.0_x64.msix`.
 
 Of via GitHub: push een versie-tag. Als de workflow klaar is: Actions > de run > Artifacts > `observer-msix`.
 
@@ -115,7 +115,7 @@ Volgens de regels van de Store (10.2.4) moet de beschrijving beginnen met wat de
 > - Press "Important" while you listen, or ask "What did I miss?" for the last five minutes
 > - Ask questions about all your recordings at once, with sources
 > - Everything bundled per subject or project, with an overview and a glossary
-> - Share with someone on the same network, encrypted. If they use another language, the notes arrive translated into theirs
+> - Share with someone on the same network with Knoxec Sharing Technology, encrypted from computer to computer. If they use another language, the notes arrive translated into theirs
 > - Export to PDF, Word, Markdown, Anki, Notion or Todoist
 > - In English, Dutch, French, German and Arabic
 >
@@ -137,7 +137,7 @@ Volgens de regels van de Store (10.2.4) moet de beschrijving beginnen met wat de
 > - Druk op "Belangrijk" terwijl je luistert, of vraag "Wat heb ik gemist?" voor de laatste vijf minuten
 > - Stel vragen over al je opnames tegelijk, met bronvermelding
 > - Alles gebundeld per vak of project, met een overzicht en een begrippenlijst
-> - Deel met iemand op hetzelfde netwerk, versleuteld. Gebruikt die een andere taal, dan komen de notities vertaald aan
+> - Deel met iemand op hetzelfde netwerk met Knoxec Sharing Technology, versleuteld van computer tot computer. Gebruikt die een andere taal, dan komen de notities vertaald aan
 > - Exporteer naar PDF, Word, Markdown, Anki, Notion of Todoist
 > - In het Nederlands, Engels, Frans, Duits en Arabisch
 >

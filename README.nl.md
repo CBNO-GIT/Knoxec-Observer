@@ -97,7 +97,7 @@ Verder werken met je notities:
 Exporteren en delen:
 - PDF, Word, Markdown, Anki-kaartjes, ondertitels (.srt) en tekst met tijden
 - sjablonen voor je eigen huisstijl, ook over te nemen uit een Word-document
-- delen met iemand op hetzelfde netwerk, versleuteld en zonder cloud. Gebruikt die Observer in een andere taal, dan vertaalt het lokale taalmodel de notities naar die taal
+- delen met iemand op hetzelfde netwerk met Knoxec Sharing Technology: versleuteld, van computer tot computer, zonder cloud ([hoe het werkt](docs/SHARING.nl.md)). Gebruikt die Observer in een andere taal, dan vertaalt het lokale taalmodel de notities naar die taal
 - Notion en Todoist met je eigen sleutel, en een MCP-server zodat Claude Desktop je notities kan lezen
 - een lessenrooster of agenda (ICS) die het vak of project invult en meldt wanneer het begint
 
@@ -144,7 +144,7 @@ Op Windows faalt de Vulkan-build op een te lang pad als de build-map diep zit. Z
 
 ### Structuur
 
-- `core/`: logica zonder interface, met tests. Downloads met controlesom, Whisper, live opnemen, Ollama, leerstof, studiegids, herhalen, delen (SPAKE2), PDF via Typst, Word, versleutelde opslag, MCP-server.
+- `core/`: logica zonder interface, met tests. Downloads met controlesom, Whisper, live opnemen, Ollama, leerstof, studiegids, herhalen, delen (Knoxec Sharing Technology), PDF via Typst, Word, versleutelde opslag, MCP-server.
 - `core/manifest.json`: alles wat de wizard mag downloaden (URL, grootte, SHA-256).
 - `src-tauri/`: de Tauri-app, met de commando's en de bibliotheek.
 - `src/`: de interface in React en Tailwind CSS 4.
@@ -162,7 +162,7 @@ Elke tekst in de app staat in het Nederlands in de code, met een vertaling in `s
 
 ### Beveiliging en privacy
 
-- Er gaat geen inhoud over het netwerk, behalve als je dat zelf vraagt: delen met iemand op hetzelfde netwerk (versleuteld met ChaCha20-Poly1305, sleutel via SPAKE2 uit de code), of exporteren naar Notion of Todoist.
+- Er gaat geen inhoud over het netwerk, behalve als je dat zelf vraagt: delen met iemand op hetzelfde netwerk (Knoxec Sharing Technology: versleuteld met ChaCha20-Poly1305, sleutel via SPAKE2 uit de code, uitleg in [docs/SHARING.nl.md](docs/SHARING.nl.md)), of exporteren naar Notion of Todoist.
 - Downloads gaan alleen naar de hosts in het manifest, via HTTPS. Ollama wordt via `127.0.0.1` aangesproken, zonder proxy.
 - De webview heeft een strikte CSP en doet zelf geen netwerkaanvragen.
 - Transcripten, leerstof, audio en sleutels voor Notion en Todoist staan versleuteld op schijf (ChaCha20-Poly1305). De sleutel staat in de Sleutelhanger (macOS) of Credential Manager (Windows). Is die niet beschikbaar, dan bewaart Observer niets op schijf.

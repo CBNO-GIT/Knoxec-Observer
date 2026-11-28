@@ -1001,10 +1001,14 @@ struct McpInfo {
 #[tauri::command]
 fn open_link(url: String) -> Result<()> {
     const HOSTS: [&str; 5] = ["www.notion.so", "notion.so", "app.todoist.com", "todoist.com", "www.notion.com"];
+    // Van GitHub alleen de eigen repo (uitleg zoals docs/SHARING.md), niet heel github.com.
+    const REPO: &str = "https://github.com/CBNO-GIT/Knoxec-Observer/";
     let rest = url.strip_prefix("https://").ok_or_else(|| Error::Msg("Deze link kan niet geopend worden.".into()))?;
     let host = rest.split(['/', '?', '#']).next().unwrap_or("");
     let safe = url.chars().all(|c| c.is_ascii_graphic()) && !url.contains(['"', '\\', '^', '&', '|', '<', '>']);
-    if !HOSTS.contains(&host) || !safe {
+    // Geen ".." of "%": anders kon een pad als /Knoxec-Observer/../../iets toch elders op GitHub uitkomen.
+    let in_repo = url.strip_prefix(REPO).is_some_and(|p| !p.contains("..") && p.chars().all(|c| c.is_ascii_alphanumeric() || "/._-#".contains(c)));
+    if !(HOSTS.contains(&host) || in_repo) || !safe {
         return Err(Error::Msg("Deze link kan niet geopend worden.".into()));
     }
     #[cfg(target_os = "windows")]

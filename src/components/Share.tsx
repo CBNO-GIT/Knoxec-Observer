@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { CircleCheck, Download, LoaderCircle, LockKeyhole, Share2, ShieldCheck, TriangleAlert, Wifi, X } from "lucide-react";
+import { CircleCheck, Download, ExternalLink, LoaderCircle, LockKeyhole, Share2, ShieldCheck, TriangleAlert, Wifi, X } from "lucide-react";
 import { api, errText, onShare, type ShareEvent } from "../api";
+import { BRAND } from "../brand";
 import { useI18n } from "../i18n";
 import type { Item } from "../types";
 import { Alert, Button, Input, Label } from "./ui";
@@ -25,13 +26,21 @@ function Modal({ title, icon: Icon, onClose, children }: { title: string; icon: 
   );
 }
 
+// Uitleg over het delen, in het Nederlands of anders in het Engels.
+const SHARING_DOCS = "https://github.com/CBNO-GIT/Knoxec-Observer/blob/main/docs/";
+
 const SecurityNote = () => {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const docs = SHARING_DOCS + (lang === "nl" ? "SHARING.nl.md" : "SHARING.md");
   return (
     <div className="flex gap-2.5 rounded-md border border-emerald-900/50 bg-emerald-950/20 px-3 py-2.5 text-xs text-emerald-200/90">
       <ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-400" />
-      <div>
-        {t("Rechtstreeks van computer naar computer, zonder cloud. Versleuteld met ChaCha20-Poly1305; de sleutel komt uit de code via SPAKE2. Wie meeluistert op het netwerk ziet alleen onleesbare gegevens en kan de code niet achterhalen.")}
+      <div className="space-y-1">
+        <div className="font-semibold text-emerald-300">{BRAND.sharing}</div>
+        <div>{t("Rechtstreeks van computer naar computer, zonder cloud. Versleuteld met ChaCha20-Poly1305; de sleutel komt uit de code via SPAKE2. Wie meeluistert op het netwerk ziet alleen onleesbare gegevens en kan de code niet achterhalen.")}</div>
+        <button type="button" className="inline-flex items-center gap-1 text-emerald-300 underline-offset-2 hover:underline" onClick={() => api.openLink(docs).catch(() => {})}>
+          {t("Hoe werkt het?")} <ExternalLink className="size-3" />
+        </button>
       </div>
     </div>
   );

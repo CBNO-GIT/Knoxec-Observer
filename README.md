@@ -97,7 +97,7 @@ Working with your notes:
 Exporting and sharing:
 - PDF, Word, Markdown, Anki cards, subtitles (.srt) and text with timestamps
 - templates for your own house style, which can also be taken from a Word document
-- share with someone on the same network, encrypted and without the cloud. If they use Observer in another language, the local language model translates the notes into theirs
+- share with someone on the same network with Knoxec Sharing Technology: encrypted, from computer to computer, without the cloud ([how it works](docs/SHARING.md)). If they use Observer in another language, the local language model translates the notes into theirs
 - Notion and Todoist with your own key, and an MCP server so Claude Desktop can read your notes
 - a timetable or calendar (ICS) that fills in the subject or project and tells you when it starts
 
@@ -144,7 +144,7 @@ On Windows the Vulkan build fails on a path that's too long if the build folder 
 
 ### Structure
 
-- `core/`: logic without a user interface, with tests. Downloads with checksums, Whisper, live recording, Ollama, study notes, study guide, review, sharing (SPAKE2), PDF via Typst, Word, encrypted storage, MCP server.
+- `core/`: logic without a user interface, with tests. Downloads with checksums, Whisper, live recording, Ollama, study notes, study guide, review, sharing (Knoxec Sharing Technology), PDF via Typst, Word, encrypted storage, MCP server.
 - `core/manifest.json`: everything the wizard may download (URL, size, SHA-256).
 - `src-tauri/`: the Tauri app, with the commands and the library.
 - `src/`: the interface in React and Tailwind CSS 4.
@@ -162,7 +162,7 @@ Every text in the app is written in Dutch in the code, with a translation in `sr
 
 ### Security and privacy
 
-- No content goes over the network unless you ask for it: sharing with someone on the same network (encrypted with ChaCha20-Poly1305, key derived from the code with SPAKE2), or exporting to Notion or Todoist.
+- No content goes over the network unless you ask for it: sharing with someone on the same network (Knoxec Sharing Technology: encrypted with ChaCha20-Poly1305, key derived from the code with SPAKE2, details in [docs/SHARING.md](docs/SHARING.md)), or exporting to Notion or Todoist.
 - Downloads only go to the hosts in the manifest, over HTTPS. Ollama is reached on `127.0.0.1`, without a proxy.
 - The webview has a strict CSP and makes no network requests itself.
 - Transcripts, study notes, audio and keys for Notion and Todoist are stored encrypted on disk (ChaCha20-Poly1305). The key is in the Keychain (macOS) or Credential Manager (Windows). If that isn't available, Observer stores nothing on disk.

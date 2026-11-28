@@ -237,6 +237,7 @@ const AR: Record<string, string> = {
   "Het volgende kaartje is aan de beurt op {date}.": "البطاقة التالية مستحقة في {date}.",
   "Hier begin je: sleep een opname of video in het venster of kies een bestand. Observer schrijft alles uit en maakt er {result} van.": "ابدأ من هنا: اسحب تسجيلًا أو فيديو إلى النافذة أو اختر ملفًا. يفرّغ Observer الكلام ويحوّله إلى {result}.",
   "Highlights": "أبرز اللحظات",
+  "Hoe werkt het?": "كيف يعمل؟",
   "Hoofdrol": "الدور الرئيسي",
   "Huisstijl overgenomen uit Word: kleur, lettertype, kop- en voettekst en logo. Controleer en bewaar.": "تم أخذ النمط من Word: اللون والخط والرأس والتذييل والشعار. تحقق واحفظ.",
   "Iedereen mag eten van de fruitboom.": "يمكن للجميع أن يأكلوا من شجرة الفاكهة.",
