@@ -21,6 +21,7 @@ import Subjects from "./screens/Subjects";
 import Repeat from "./screens/Repeat";
 import Ask from "./screens/Ask";
 import { ReceiveDialog } from "./components/Share";
+import { ExamDialog } from "./components/Exam";
 import { cap } from "./roles";
 
 /** Oude plek van de voorkeuren (vóór ze op schijf stonden); wordt één keer overgenomen. */
@@ -72,6 +73,7 @@ export default function App() {
   }, []);
 
   const [receiving, setReceiving] = useState(false);
+  const [examOpen, setExamOpen] = useState(false);
   const reloadLibrary = useCallback(() => api.list().then(setItems).catch(() => {}), []);
 
   useEffect(() => {
@@ -262,7 +264,7 @@ export default function App() {
   return (
     <I18nProvider value={i18n}>
       <div className="min-h-full">
-        <Sidebar screen={screen} go={go} onReceive={() => setReceiving(true)} dueCount={dueCount} subjectCount={subjectsOf(items).length} libraryCount={items.length} name={prefs.credit} encrypted={state.library_encrypted} ready={ready} recording={liveRunning} />
+        <Sidebar screen={screen} go={go} onReceive={() => setReceiving(true)} onExam={() => setExamOpen(true)} dueCount={dueCount} subjectCount={subjectsOf(items).length} libraryCount={items.length} name={prefs.credit} encrypted={state.library_encrypted} ready={ready} recording={liveRunning} />
         <div className="ps-60">
           <Topbar
             title={screen === "review" ? items.find((i) => i.id === itemId)?.title ?? r.item : titles[screen]}
@@ -277,6 +279,7 @@ export default function App() {
             onCutie={toggleCutie}
             onSearchAll={searchAll}
           />
+          {examOpen && <ExamDialog onClose={() => setExamOpen(false)} />}
           {receiving && <ReceiveDialog translate={receiveTranslate} onClose={() => setReceiving(false)} onReceived={(it) => { setReceiving(false); reloadLibrary(); open(it.id); }} />}
           <main className="mx-auto max-w-5xl px-6 py-6">
             {lesson && !liveRunning && (

@@ -1,7 +1,7 @@
 {
   "name": "observer",
   "private": true,
-  "version": "0.2.3",
+  "version": "0.2.4",
   "author": "Ilias Belkhou",
   "license": "Apache-2.0",
   "description": "Van les naar leerstof, lokaal op je laptop",

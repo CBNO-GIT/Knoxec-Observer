@@ -65,7 +65,13 @@ export const api = {
     invoke<{ item: Item; translated: boolean; complete: boolean }>("translate_item", { id, llmId, language, langCode }),
   exportTranscript: (id: string, path: string, format: TranscriptFormat) => invoke<void>("export_transcript", { id, path, format }),
   about: () => invoke<{ name: string; author: string; copyright: string; license: string; version: string }>("about"),
+  /** Examenmodus stap 1: opname bewaren, delen stoppen, Ollama en andere Observer-processen afsluiten. */
+  examPrepare: () => invoke<ExamReport>("exam_prepare"),
+  /** Examenmodus stap 2: Observer zelf sluiten. */
+  examQuit: () => invoke<void>("exam_quit"),
 };
+export type ExamKind = "ollama" | "observer";
+export interface ExamReport { recording: string | null; recording_lost: boolean; sharing: boolean; stopped: ExamKind[]; still_running: ExamKind[] }
 
 export const liveApi = {
   microphones: () => invoke<InputDevice[]>("list_microphones"),

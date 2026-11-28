@@ -93,6 +93,7 @@ Working with your notes:
 - everything bundled per subject or project: students and teachers get a study guide with a practice exam, everyone else a dossier with an overview and a glossary
 - flashcards, a quiz and daily review (spaced repetition) for students and teachers
 - a reading view for dyslexia (OpenDyslexic, Atkinson Hyperlegible) and read-aloud with your own computer's voices
+- exam mode: one click saves a recording that is still running and shuts down Observer, Ollama and the language model completely, so proctoring software doesn't see a recorder or AI running during an exam
 
 Exporting and sharing:
 - PDF, Word, Markdown, Anki cards, subtitles (.srt) and text with timestamps

@@ -3,7 +3,7 @@ export const BRAND = {
   name: "Observer",
   tagline: "Van les naar leerstof, lokaal op je laptop",
   author: "Ilias Belkhou",
-  version: "0.2.3",
+  version: "0.2.4",
   /** Naam van de manier van delen (versleuteld, zonder cloud). Uitleg: docs/SHARING.md. */
   sharing: "Knoxec Sharing Technology",
 };

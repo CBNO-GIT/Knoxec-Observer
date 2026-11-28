@@ -93,6 +93,7 @@ Verder werken met je notities:
 - alles gebundeld per vak of project: studenten en docenten krijgen een studiegids met proefexamen, de anderen een dossier met overzicht en begrippenlijst
 - flashcards, een quiz en dagelijks herhalen (spaced repetition) voor studenten en docenten
 - een leesweergave voor dyslexie (OpenDyslexic, Atkinson Hyperlegible) en voorlezen met de stemmen van je eigen computer
+- examenmodus: één klik bewaart een opname die nog loopt en sluit Observer, Ollama en het taalmodel volledig af, zodat toezichtsoftware tijdens een examen geen opnameprogramma of AI ziet draaien
 
 Exporteren en delen:
 - PDF, Word, Markdown, Anki-kaartjes, ondertitels (.srt) en tekst met tijden

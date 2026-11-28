@@ -7,6 +7,7 @@ pub mod docs;
 pub mod docx;
 pub mod download;
 pub mod error;
+pub mod exam;
 pub mod formats;
 pub mod hardware;
 pub mod ics;

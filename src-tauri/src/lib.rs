@@ -2,7 +2,7 @@ mod library;
 
 use library::{new_id, Hit, Item, Library, Summary};
 use scribe_core::{
-    ask, audio, denoise, diarize, docs, docx, download, formats, guide, hardware, ics, integrations, live, manifest::{self, Manifest}, markdown, profile, notes::{self, Notes, NotesOptions, OwnNote}, ollama, pdf, srs,
+    ask, audio, denoise, diarize, docs, docx, download, exam, formats, guide, hardware, ics, integrations, live, manifest::{self, Manifest}, markdown, profile, notes::{self, Notes, NotesOptions, OwnNote}, ollama, pdf, srs,
     share, templates::{self, Template}, transcribe, vault::Vault,
     Error, Result,
 };
@@ -1711,6 +1711,50 @@ async fn stop_live(app: AppHandle, state: St<'_>) -> Result<Item> {
     Ok(item)
 }
 
+// ---------- Examenmodus ----------
+
+#[derive(Serialize)]
+struct ExamReport {
+    /// Titel van de opname die nog liep en nu bewaard is.
+    recording: Option<String>,
+    /// Er liep een opname zonder herkende spraak: die is niet bewaard.
+    recording_lost: bool,
+    /// Er liep nog een deling, die nu gestopt is.
+    sharing: bool,
+    stopped: Vec<exam::Kind>,
+    still_running: Vec<exam::Kind>,
+}
+
+/// Examenmodus, stap 1: een lopende opname bewaren, delen stoppen, en Ollama en andere
+/// Observer-processen (zoals de MCP-server) afsluiten. Observer zelf sluit pas in stap 2,
+/// zodat de gebruiker eerst ziet wat er gestopt is.
+#[tauri::command]
+async fn exam_prepare(app: AppHandle, state: St<'_>) -> Result<ExamReport> {
+    let live = state.live.lock().unwrap().is_some();
+    let (recording, recording_lost) = if live {
+        match stop_live(app.clone(), state.clone()).await {
+            Ok(item) => (Some(item.title), false),
+            Err(_) => (None, true),
+        }
+    } else {
+        (None, false)
+    };
+    let share = state.sharing.lock().unwrap().take();
+    let sharing = share.is_some();
+    if let Some(stop) = share {
+        stop.store(true, std::sync::atomic::Ordering::SeqCst);
+    }
+    let own = std::process::id();
+    let r = tokio::task::spawn_blocking(move || exam::stop_all(own)).await.map_err(|e| Error::Msg(e.to_string()))?;
+    Ok(ExamReport { recording, recording_lost, sharing, stopped: r.stopped, still_running: r.still_running })
+}
+
+/// Examenmodus, stap 2: Observer zelf sluiten.
+#[tauri::command]
+fn exam_quit(app: AppHandle) {
+    app.exit(0);
+}
+
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -1784,6 +1828,8 @@ pub fn run() {
             mark_live,
             catch_up,
             stop_live,
+            exam_prepare,
+            exam_quit,
         ])
         .run(tauri::generate_context!())
         .expect("fout bij starten van de app");

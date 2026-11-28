@@ -6,7 +6,7 @@ import { useI18n } from "../i18n";
 import type { Item } from "../types";
 import { Alert, Button, Input, Label } from "./ui";
 
-function Modal({ title, icon: Icon, onClose, children }: { title: string; icon: typeof Share2; onClose: () => void; children: React.ReactNode }) {
+export function Modal({ title, icon: Icon, onClose, children }: { title: string; icon: typeof Share2; onClose: () => void; children: React.ReactNode }) {
   useEffect(() => {
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     window.addEventListener("keydown", esc);

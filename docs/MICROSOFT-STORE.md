@@ -29,6 +29,7 @@ Doe dit voor je iets indient. Je hebt de Windows SDK nodig. Die staat er al als 
    - live opnemen met de microfoon (Windows vraagt de eerste keer toestemming) en met systeemgeluid
    - leerstof maken, exporteren naar PDF en Word
    - delen met een tweede pc: links op Ontvangen klikken en de code invullen. Staat de tweede pc in een andere taal, dan moeten de notities vertaald aankomen
+   - Examenmodus in de zijbalk: Ollama moet daarna uit staan (kijk in Taakbeheer) en Observer sluit vanzelf
    - een andere rol kiezen (bijvoorbeeld werknemer): de woorden passen zich aan en je krijgt een dossier in plaats van een studiegids
    - bij de MCP-server in Instellingen moet het commando eindigen op `WindowsApps\observer.exe`
 5. Weghalen na het testen:
@@ -60,7 +61,7 @@ Op je eigen pc, na `npm run tauri build`:
 scripts\build-msix.ps1 -Store
 ```
 
-Het pakket komt in de map `msix` naast je build (het script toont het pad), bijvoorbeeld `Observer_0.2.3.0_x64.msix`.
+Het pakket komt in de map `msix` naast je build (het script toont het pad), bijvoorbeeld `Observer_0.2.4.0_x64.msix`.
 
 Of via GitHub: push een versie-tag. Als de workflow klaar is: Actions > de run > Artifacts > `observer-msix`.
 
@@ -117,6 +118,7 @@ Volgens de regels van de Store (10.2.4) moet de beschrijving beginnen met wat de
 > - Everything bundled per subject or project, with an overview and a glossary
 > - Share with someone on the same network with Knoxec Sharing Technology, encrypted from computer to computer. If they use another language, the notes arrive translated into theirs
 > - Export to PDF, Word, Markdown, Anki, Notion or Todoist
+> - Exam mode: one click shuts down Observer and the AI completely before an exam
 > - In English, Dutch, French, German and Arabic
 >
 > Observer is free and open source (Apache 2.0). Made by Ilias Belkhou (CBNO).
@@ -139,6 +141,7 @@ Volgens de regels van de Store (10.2.4) moet de beschrijving beginnen met wat de
 > - Alles gebundeld per vak of project, met een overzicht en een begrippenlijst
 > - Deel met iemand op hetzelfde netwerk met Knoxec Sharing Technology, versleuteld van computer tot computer. Gebruikt die een andere taal, dan komen de notities vertaald aan
 > - Exporteer naar PDF, Word, Markdown, Anki, Notion of Todoist
+> - Examenmodus: met één klik gaan Observer en de AI volledig uit voor een examen
 > - In het Nederlands, Engels, Frans, Duits en Arabisch
 >
 > Observer is gratis en open source (Apache 2.0). Gemaakt door Ilias Belkhou (CBNO).
