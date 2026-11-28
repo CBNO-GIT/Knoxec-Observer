@@ -132,16 +132,36 @@ pub async fn build_guide<L: Llm>(llm: &L, mut lessons: Vec<LessonInput>, skipped
     let max_chars = ((o.num_ctx.saturating_sub(3000)) as f64 * 2.5) as usize;
     let source = source_text(&lessons, max_chars.max(3000));
     let n = o.exam_questions.clamp(5, 30);
-    let system = format!(
-        "Je helpt een student examen voorbereiden voor het vak {}. Je krijgt de uitgewerkte notities van alle lessen. \
-         Schrijf in het {}. Gebruik ALLEEN wat in de notities staat. Verzin geen feiten.",
-        o.subject, o.notes.language
-    );
-    let prompt = format!(
-        "Maak als JSON:\n- overview: een overzicht van het hele vak in 5 tot 8 zinnen: wat er behandeld werd en hoe de lessen samenhangen\n\
-         - exam: een proefexamen van {n} vragen, verspreid over ALLE lessen, van eenvoudig (begrip uitleggen) tot moeilijker \
-         (toepassen, vergelijken), elk met een volledig modelantwoord\nGeef ALLEEN geldige JSON.\n\nNOTITIES PER LES:\n{source}"
-    );
+    // Student en docent: studiegids met proefexamen. Andere rollen (werknemer, onderzoeker, maker …):
+    // een dossier met alleen een overzicht, want een examen past daar niet.
+    let practice = o.notes.profile.practices();
+    let system = if practice {
+        format!(
+            "Je helpt een student examen voorbereiden voor het vak {}. Je krijgt de uitgewerkte notities van alle lessen. \
+             Schrijf in het {}. Gebruik ALLEEN wat in de notities staat. Verzin geen feiten.",
+            o.subject, o.notes.language
+        )
+    } else {
+        format!(
+            "Je maakt een dossier over {} voor {}. Je krijgt de uitgewerkte notities van alle opnames. \
+             Schrijf in het {}. Gebruik ALLEEN wat in de notities staat. Verzin geen feiten.",
+            o.subject,
+            o.notes.profile.who().0,
+            o.notes.language
+        )
+    };
+    let prompt = if practice {
+        format!(
+            "Maak als JSON:\n- overview: een overzicht van het hele vak in 5 tot 8 zinnen: wat er behandeld werd en hoe de lessen samenhangen\n\
+             - exam: een proefexamen van {n} vragen, verspreid over ALLE lessen, van eenvoudig (begrip uitleggen) tot moeilijker \
+             (toepassen, vergelijken), elk met een volledig modelantwoord\nGeef ALLEEN geldige JSON.\n\nNOTITIES PER LES:\n{source}"
+        )
+    } else {
+        format!(
+            "Maak als JSON:\n- overview: een overzicht in 5 tot 8 zinnen: wat er besproken werd, wat er beslist of besloten werd, \
+             en hoe alle opnames samenhangen\n- exam: een lege lijst []\nGeef ALLEEN geldige JSON.\n\nNOTITIES PER OPNAME:\n{source}"
+        )
+    };
     let mut last = String::new();
     for attempt in 0..2 {
         let p = if attempt == 0 { prompt.clone() } else { format!("{prompt}\n\nJe vorige antwoord was geen geldige JSON ({last}). Geef nu ALLEEN geldige JSON.") };
@@ -151,7 +171,7 @@ pub async fn build_guide<L: Llm>(llm: &L, mut lessons: Vec<LessonInput>, skipped
         let end = cleaned.rfind('}').map(|e| e + 1).unwrap_or(cleaned.len());
         match serde_json::from_str::<Raw>(&cleaned[start..end]) {
             Ok(r) => {
-                let exam: Vec<Question> = r.exam.into_iter().filter(|q| !q.question.trim().is_empty()).collect();
+                let exam: Vec<Question> = if practice { r.exam.into_iter().filter(|q| !q.question.trim().is_empty()).collect() } else { Vec::new() };
                 if exam.is_empty() && r.overview.trim().is_empty() {
                     last = "leeg resultaat".into();
                     continue;
@@ -250,5 +270,17 @@ mod tests {
         assert_eq!(n.sections[0].heading, "Les 1 · d10");
         assert_eq!(n.questions.len(), 1);
         assert!(build_guide(&fake, vec![], vec![], &o, 1).await.is_err());
+    }
+
+    #[tokio::test]
+    async fn dossier_without_exam_for_other_roles() {
+        let fake = Fake(Mutex::new(vec![]));
+        let notes = NotesOptions { profile: crate::profile::Profile::Employee, ..Default::default() };
+        let o = GuideOptions { subject: "Project X".into(), notes, num_ctx: 8192, exam_questions: 12 };
+        let g = build_guide(&fake, vec![lesson("Overleg 1", 10, &[])], vec![], &o, 99).await.unwrap();
+        assert!(g.exam.is_empty(), "geen examen voor een werknemer, ook als het model vragen teruggeeft");
+        assert!(!g.overview.is_empty());
+        let prompt = &fake.0.lock().unwrap()[0];
+        assert!(prompt.contains("lege lijst") && !prompt.contains("12 vragen"));
     }
 }

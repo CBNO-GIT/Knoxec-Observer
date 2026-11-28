@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Download, FolderOpen, LoaderCircle, Plus, Search, SearchX, Trash2, X } from "lucide-react";
-import { ReceiveDialog } from "../components/Share";
 import { api, errText, fmtClock, fmtDateTime, subjectsOf } from "../api";
 import type { Hit, Screen, Summary } from "../types";
 import { Alert, Badge, Button, Card, EmptyState, PageHeader, Segmented, Select } from "../components/ui";
@@ -8,20 +7,21 @@ import { useI18n } from "../i18n";
 
 type Filter = "all" | "notes" | "transcript";
 
-export default function Library({ items, reload, onOpen, go, query, setQuery }: {
+export default function Library({ items, reload, onOpen, go, query, setQuery, onReceive }: {
   items: Summary[];
   reload: () => void;
   onOpen: (id: string, at?: number | null) => void;
   go: (s: Screen) => void;
   query: string;
   setQuery: (q: string) => void;
+  /** Opent het venster Ontvangen (in App, met vertalen). */
+  onReceive: () => void;
 }) {
   const { t, r, locale } = useI18n();
   const [filter, setFilter] = useState<Filter>("all");
   const [subject, setSubject] = useState("");
   const [hits, setHits] = useState<Hit[] | null>(null);
   const [searching, setSearching] = useState(false);
-  const [receiving, setReceiving] = useState(false);
   const subjects = subjectsOf(items);
 
   useEffect(() => {
@@ -60,12 +60,11 @@ export default function Library({ items, reload, onOpen, go, query, setQuery }: 
         description={t("Al je {items} op deze computer.", { items: r.items })}
         actions={
           <>
-            <Button onClick={() => setReceiving(true)}><Download /> {t("Ontvangen")}</Button>
+            <Button onClick={onReceive}><Download /> {t("Ontvangen")}</Button>
             <Button variant="primary" onClick={() => go("home")}><Plus /> {r.newItem}</Button>
           </>
         }
       />
-      {receiving && <ReceiveDialog onClose={() => setReceiving(false)} onReceived={(it) => { setReceiving(false); reload(); onOpen(it.id); }} />}
       <div className="relative mb-3">
         <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-faint" />
         <input
@@ -123,9 +122,9 @@ export default function Library({ items, reload, onOpen, go, query, setQuery }: 
         />
         {subjects.length > 0 && (
           <Select className="w-52" value={subject} onChange={(e) => setSubject(e.target.value)}>
-            <option value="">{t("Alle vakken")}</option>
+            <option value="">{t("Alles tonen")}</option>
             {subjects.map((x) => <option key={x} value={x}>{x}</option>)}
-            <option value="-">{t("Zonder vak")}</option>
+            <option value="-">{t("Zonder {group}", { group: r.group })}</option>
           </Select>
         )}
       </div>
@@ -139,7 +138,7 @@ export default function Library({ items, reload, onOpen, go, query, setQuery }: 
             action={items.length === 0 ? (
               <div className="flex gap-2">
                 <Button size="sm" onClick={() => go("home")}>{r.newItem}</Button>
-                <Button size="sm" onClick={() => setReceiving(true)}><Download /> {t("Ontvangen van een klasgenoot")}</Button>
+                <Button size="sm" onClick={onReceive}><Download /> {t("Ontvangen wat iemand met je deelt")}</Button>
               </div>
             ) : undefined}
           />

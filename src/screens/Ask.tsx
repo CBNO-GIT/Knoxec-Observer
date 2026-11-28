@@ -64,7 +64,7 @@ export default function Ask({ state, prefs, items, onOpen, go }: Props) {
   }
 
   const kindLabel = (p: Passage) => (p.kind === "transcript" ? t("Transcript") : p.kind === "own" ? t("Eigen notities") : p.kind === "doc" ? t("Document") : r.output);
-  const examples = [t("Wat is het verschil tussen een subnet en een VLAN?"), t("Welke opdrachten of deadlines werden genoemd?"), t("Wat moet ik kennen voor het examen?")];
+  const examples = [r.askExample, t("Welke opdrachten of deadlines werden genoemd?"), t("Vat de belangrijkste punten samen.")];
 
   return (
     <div className="flex min-h-[calc(100vh-9rem)] flex-col">
@@ -75,7 +75,7 @@ export default function Ask({ state, prefs, items, onOpen, go }: Props) {
           <>
             {subjects.length > 0 && (
               <Select className="w-48" value={subject} onChange={(e) => setSubject(e.target.value)}>
-                <option value="">{t("Alle vakken")}</option>
+                <option value="">{t("Alles")}</option>
                 {subjects.map((s) => <option key={s} value={s}>{s}</option>)}
               </Select>
             )}

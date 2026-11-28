@@ -22,6 +22,7 @@ pub mod share;
 pub mod srs;
 pub mod guide;
 pub mod templates;
+pub mod translate;
 pub mod vault;
 
 #[cfg(feature = "whisper")]

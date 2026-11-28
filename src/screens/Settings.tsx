@@ -220,7 +220,7 @@ export default function Settings({ state, prefs, setPrefs, go }: { state: SetupS
         <Templates prefs={prefs} setPrefs={setPrefs} />
 
         <Card>
-          <CardHeader icon={Bot} title={t("Koppelen met AI-apps (MCP)")} description={t("Laat Claude Desktop of een andere MCP-app je lessen doorzoeken en lezen. Alleen lezen, alleen op deze computer, geen netwerk.")} />
+          <CardHeader icon={Bot} title={t("Koppelen met AI-apps (MCP)")} description={t("Laat Claude Desktop of een andere MCP-app je {items} doorzoeken en lezen. Alleen lezen, alleen op deze computer, geen netwerk.", { items: r.items })} />
           <div className="divide-y divide-line">
             <label className="flex cursor-pointer flex-wrap items-center justify-between gap-3 px-4 py-3">
               <div>
@@ -240,14 +240,14 @@ export default function Settings({ state, prefs, setPrefs, go }: { state: SetupS
         </Card>
 
         <Card>
-          <CardHeader title={t("Vaktermen")} icon={BookA} description={t("Per vak onthouden. Gaan als hint naar Whisper zodat namen en vaktermen juist geschreven worden.")} />
+          <CardHeader title={t("Vaktermen")} icon={BookA} description={t("Per {group} onthouden. Gaan als hint naar Whisper zodat namen en vaktermen juist geschreven worden.", { group: r.group })} />
           {Object.keys(prefs.glossary).length === 0 ? (
             <p className="px-4 py-3 text-xs text-muted">{t("Nog geen vaktermen. Vul ze in bij {newItem} of Live opnemen.", { newItem: r.newItem })}</p>
           ) : (
             <div className="divide-y divide-line">
               {Object.entries(prefs.glossary).sort(([a], [b]) => a.localeCompare(b)).map(([subject, terms]) => (
                 <div key={subject} className="grid grid-cols-[160px_1fr_auto] items-center gap-2 px-4 py-2">
-                  <span className="truncate text-[13px] font-medium">{subject || t("Zonder vak")}</span>
+                  <span className="truncate text-[13px] font-medium">{subject || t("Zonder {group}", { group: r.group })}</span>
                   <Input value={terms} onChange={(e) => setPrefs({ ...prefs, glossary: { ...prefs.glossary, [subject]: e.target.value.slice(0, 300) } })} />
                   <Button variant="ghost" size="icon" className="size-8" title={t("Verwijderen")} onClick={() => { const g = { ...prefs.glossary }; delete g[subject]; setPrefs({ ...prefs, glossary: g }); }}><X /></Button>
                 </div>

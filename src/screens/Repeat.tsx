@@ -89,7 +89,7 @@ export default function Repeat({ prefs, items, go, onChanged }: Props) {
         actions={
           subjects.length > 0 ? (
             <Select className="w-52" value={subject} onChange={(e) => setSubject(e.target.value)}>
-              <option value="">{t("Alle vakken")}</option>
+              <option value="">{t("Alles tonen")}</option>
               {subjects.map((s) => <option key={s} value={s}>{s}</option>)}
             </Select>
           ) : undefined

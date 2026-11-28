@@ -71,28 +71,35 @@ Als student-ondernemer en eigenaar van het merk CBNO, met Knoxec als cybersecuri
 
 ## Wat Observer kan
 
+Bij de start kies je een rol: student, docent, werknemer, onderzoeker of journalist, content creator of iets anders. Observer past zijn woorden, de notities en de functies daaraan aan. Je kunt de rol later wijzigen in Instellingen.
+
 Opnemen en uitschrijven:
 - een opname of video uitschrijven (mp3, m4a, wav, flac, ogg, mp4, mkv, webm)
-- live meeluisteren tijdens de les, met een knop "Belangrijk" (sneltoets B) en "Wat heb ik gemist?" voor de laatste 5 minuten
-- systeemgeluid opnemen, bv. een les in Teams of Zoom (Windows, en macOS 14.6 of nieuwer zonder extra software)
-- ruisonderdrukking, vaktermen per vak en sprekerherkenning (experimenteel)
+- live meeluisteren tijdens een les, vergadering of interview, met een knop "Belangrijk" (sneltoets B) en "Wat heb ik gemist?" voor de laatste 5 minuten
+- systeemgeluid opnemen, bv. een gesprek in Teams of Zoom (Windows, en macOS 14.6 of nieuwer zonder extra software)
+- ruisonderdrukking, vaktermen per vak of project, en sprekerherkenning (experimenteel)
 - de opname bewaren om ze later terug te beluisteren, versleuteld
 
-Studeren:
-- leerstof met samenvatting, kernbegrippen, uitleg per onderwerp en oefenvragen
-- dia's of een PDF bij een les voegen voor betere leerstof
-- eigen notities tijdens de les, die het taalmodel als leidraad gebruikt
-- flashcards, een quiz en dagelijks herhalen (spaced repetition)
-- per vak een studiegids met begrippenlijst en proefexamen
-- vragen stellen over al je lessen tegelijk, met bronvermelding en tijdstip
+Notities voor jouw rol:
+- studenten: leerstof met samenvatting, kernbegrippen, uitleg per onderwerp en oefenvragen
+- docenten: een lesverslag met toetsvragen
+- werknemers: notulen met beslissingen en actiepunten
+- onderzoekers en journalisten: thema's en belangrijke citaten
+- content creators: shownotes en highlights
+- voor iedereen: dia's of een PDF toevoegen voor betere notities, en eigen notities typen tijdens de opname; het taalmodel gebruikt ze als leidraad
+
+Verder werken met je notities:
+- vragen stellen over alles tegelijk, met bronvermelding en tijdstip
+- alles gebundeld per vak of project: studenten en docenten krijgen een studiegids met proefexamen, de anderen een dossier met overzicht en begrippenlijst
+- flashcards, een quiz en dagelijks herhalen (spaced repetition) voor studenten en docenten
 - een leesweergave voor dyslexie (OpenDyslexic, Atkinson Hyperlegible) en voorlezen met de stemmen van je eigen computer
 
 Exporteren en delen:
 - PDF, Word, Markdown, Anki-kaartjes, ondertitels (.srt) en tekst met tijden
 - sjablonen voor je eigen huisstijl, ook over te nemen uit een Word-document
-- delen met een klasgenoot op hetzelfde netwerk, versleuteld en zonder cloud
-- Notion en Todoist met je eigen sleutel, en een MCP-server zodat Claude Desktop je lessen kan lezen
-- een lessenrooster (ICS) dat het vak invult en meldt wanneer je les begint
+- delen met iemand op hetzelfde netwerk, versleuteld en zonder cloud. Gebruikt die Observer in een andere taal, dan vertaalt het lokale taalmodel de notities naar die taal
+- Notion en Todoist met je eigen sleutel, en een MCP-server zodat Claude Desktop je notities kan lezen
+- een lessenrooster of agenda (ICS) die het vak of project invult en meldt wanneer het begint
 
 Observer past zich aan je rol aan: student, docent, werknemer, onderzoeker of journalist, content creator of iets anders. Een werknemer krijgt bv. notulen met beslissingen en actiepunten in plaats van oefenvragen.
 
@@ -155,7 +162,7 @@ Elke tekst in de app staat in het Nederlands in de code, met een vertaling in `s
 
 ### Beveiliging en privacy
 
-- Er gaat geen inhoud over het netwerk, behalve als je dat zelf vraagt: delen met een klasgenoot (versleuteld met ChaCha20-Poly1305, sleutel via SPAKE2 uit de code), of exporteren naar Notion of Todoist.
+- Er gaat geen inhoud over het netwerk, behalve als je dat zelf vraagt: delen met iemand op hetzelfde netwerk (versleuteld met ChaCha20-Poly1305, sleutel via SPAKE2 uit de code), of exporteren naar Notion of Todoist.
 - Downloads gaan alleen naar de hosts in het manifest, via HTTPS. Ollama wordt via `127.0.0.1` aangesproken, zonder proxy.
 - De webview heeft een strikte CSP en doet zelf geen netwerkaanvragen.
 - Transcripten, leerstof, audio en sleutels voor Notion en Todoist staan versleuteld op schijf (ChaCha20-Poly1305). De sleutel staat in de Sleutelhanger (macOS) of Credential Manager (Windows). Is die niet beschikbaar, dan bewaart Observer niets op schijf.

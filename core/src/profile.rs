@@ -112,6 +112,12 @@ impl Profile {
         }
     }
 
+    /// Rollen met oefenvragen (kaartjes, quiz, proefexamen). De andere rollen krijgen per vak of
+    /// project een dossier zonder examen.
+    pub fn practices(self) -> bool {
+        self.fields().contains(&Field::Questions)
+    }
+
     /// Wie de gebruiker is en wat er opgenomen werd (voor de systeemprompt, in het Nederlands).
     pub fn who(self) -> (&'static str, &'static str) {
         match self {

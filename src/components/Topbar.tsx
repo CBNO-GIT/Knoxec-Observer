@@ -5,6 +5,7 @@ import { cn } from "../lib/cn";
 import type { Screen, Summary } from "../types";
 import { Button, Kbd } from "./ui";
 import { useI18n } from "../i18n";
+import { cap } from "../roles";
 import { searchEgg } from "../eggs";
 
 /** Easter egg: wie dit in de zoekbalk typt, krijgt een roze Observer. */
@@ -33,7 +34,7 @@ export default function Topbar({ title, items, onOpenItem, go, onRefresh, refres
     { id: "live", label: t("Live opnemen") },
     { id: "library", label: t("Bibliotheek") },
     { id: "ask", label: t("Vragen stellen") },
-    { id: "subjects", label: t("Vakken") },
+    { id: "subjects", label: cap(words.groups) },
     { id: "repeat", label: t("Herhalen") },
     { id: "setup", label: t("Installatie") },
     { id: "settings", label: t("Instellingen") },

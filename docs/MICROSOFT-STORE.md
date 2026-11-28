@@ -28,7 +28,8 @@ Doe dit voor je iets indient. Je hebt de Windows SDK nodig. Die staat er al als 
    - de wizard: spraakmodel downloaden, Ollama installeren (de installer komt in Downloads en start vanzelf), taalmodel downloaden
    - live opnemen met de microfoon (Windows vraagt de eerste keer toestemming) en met systeemgeluid
    - leerstof maken, exporteren naar PDF en Word
-   - delen met een tweede pc
+   - delen met een tweede pc: links op Ontvangen klikken en de code invullen. Staat de tweede pc in een andere taal, dan moeten de notities vertaald aankomen
+   - een andere rol kiezen (bijvoorbeeld werknemer): de woorden passen zich aan en je krijgt een dossier in plaats van een studiegids
    - bij de MCP-server in Instellingen moet het commando eindigen op `WindowsApps\observer.exe`
 5. Weghalen na het testen:
 
@@ -59,7 +60,7 @@ Op je eigen pc, na `npm run tauri build`:
 scripts\build-msix.ps1 -Store
 ```
 
-Het pakket komt in de map `msix` naast je build (het script toont het pad), bijvoorbeeld `Observer_0.2.1.0_x64.msix`.
+Het pakket komt in de map `msix` naast je build (het script toont het pad), bijvoorbeeld `Observer_0.2.2.0_x64.msix`.
 
 Of via GitHub: push een versie-tag. Als de workflow klaar is: Actions > de run > Artifacts > `observer-msix`.
 
@@ -70,10 +71,10 @@ Elke inzending heeft een hoger versienummer nodig dan de vorige. Dat komt vanzel
 Maak een nieuwe inzending (Start your submission) en vul de onderdelen in:
 
 - Pricing and availability: gratis (Free). Kies de markten, bijvoorbeeld alle markten of alleen België en Nederland.
-- Properties: categorie Education. Privacy policy URL: `https://github.com/CBNO-GIT/Knoxec-Observer/blob/main/PRIVACY.md`. Bij de systeemvereisten: microfoon, minstens 8 GB werkgeheugen.
+- Properties: categorie Productivity. Observer is er niet alleen voor studenten, ook voor docenten, werknemers, onderzoekers en makers. Privacy policy URL: `https://github.com/CBNO-GIT/Knoxec-Observer/blob/main/PRIVACY.md`. Bij de systeemvereisten: microfoon, minstens 8 GB werkgeheugen.
 - Age ratings: vul de vragenlijst eerlijk in. Gebruikers kunnen lessen rechtstreeks met elkaar delen, dus antwoord ja als er gevraagd wordt of gebruikers inhoud kunnen uitwisselen.
 - Packages: sleep het `.msix`-bestand erin.
-- Store listings: een vermelding in het Engels en een in het Nederlands (de teksten staan hieronder). Gebruik de schermafbeeldingen uit `docs/images`.
+- Store listings: een vermelding in het Engels en een in het Nederlands (de teksten staan hieronder). Schermafbeeldingen (1920 x 1080): voor Engels de zes uit `docs/store/en`, voor Nederlands de zes uit `docs/store/nl`, in de volgorde van hun nummer.
 - Submission options:
   - bij de vraag waarom het pakket `runFullTrust` nodig heeft, de tekst "Waarom runFullTrust" hieronder
   - bij Notes for certification, de tekst "Notities voor de keuring" hieronder
@@ -100,20 +101,21 @@ Volgens de regels van de Store (10.2.4) moet de beschrijving beginnen met wat de
 
 ### Korte beschrijving (Engels)
 
-> Turns lessons, meetings and recordings into notes, on your own laptop. No account, no cloud.
+> Turns lessons, meetings, interviews and podcasts into notes, on your own laptop. No account, no cloud.
 
 ### Beschrijving (Engels)
 
 > Requires Ollama (free). Observer helps you install it the first time you open the app.
 >
-> Observer listens along with a lesson, a meeting or a recording and writes out what is said while it happens. Then it turns that into something useful: study notes with practice questions and flashcards for students, a lesson report with test questions for teachers, meeting notes with decisions and action items for employees.
+> Observer listens along with a lesson, a meeting or a recording and writes out what is said while it happens. Then it turns that into something useful for who you are: study notes with practice questions and flashcards for students, a lesson report with test questions for teachers, meeting notes with decisions and action items for employees, themes and quotes for researchers and journalists, and show notes for content creators.
 >
 > Everything runs on your own laptop. Speech recognition uses Whisper (whisper.cpp) and the language model runs in Ollama. No audio or text goes to the cloud, and you don't need an account.
 >
 > - Record live from your microphone, system audio or both, or open an audio or video file
 > - Press "Important" while you listen, or ask "What did I miss?" for the last five minutes
-> - Flashcards, a quiz and daily review, and questions about all your lessons at once
-> - Share a lesson with a classmate on the same network, encrypted
+> - Ask questions about all your recordings at once, with sources
+> - Everything bundled per subject or project, with an overview and a glossary
+> - Share with someone on the same network, encrypted. If they use another language, the notes arrive translated into theirs
 > - Export to PDF, Word, Markdown, Anki, Notion or Todoist
 > - In English, Dutch, French, German and Arabic
 >
@@ -121,20 +123,21 @@ Volgens de regels van de Store (10.2.4) moet de beschrijving beginnen met wat de
 
 ### Korte beschrijving (Nederlands)
 
-> Maakt van lessen, vergaderingen en opnames leerstof, op je eigen laptop. Geen account, geen cloud.
+> Maakt van lessen, vergaderingen, interviews en podcasts bruikbare notities, op je eigen laptop. Geen account, geen cloud.
 
 ### Beschrijving (Nederlands)
 
 > Vereist Ollama (gratis). Observer helpt je het te installeren als je de app de eerste keer opent.
 >
-> Observer luistert mee met een les, een vergadering of een opname en schrijft uit wat er gezegd wordt, terwijl het gebeurt. Daarna maakt het er iets bruikbaars van: leerstof met oefenvragen en kaartjes voor studenten, een lesverslag met toetsvragen voor leerkrachten, vergadernotities met beslissingen en actiepunten voor werknemers.
+> Observer luistert mee met een les, een vergadering of een opname en schrijft uit wat er gezegd wordt, terwijl het gebeurt. Daarna maakt het er iets bruikbaars van, afgestemd op wie je bent: leerstof met oefenvragen en kaartjes voor studenten, een lesverslag met toetsvragen voor leerkrachten, notulen met beslissingen en actiepunten voor werknemers, thema's en citaten voor onderzoekers en journalisten, en shownotes voor makers.
 >
 > Alles draait op je eigen laptop. De spraakherkenning gebeurt met Whisper (whisper.cpp) en het taalmodel draait in Ollama. Er gaat geen audio of tekst naar de cloud, en je hebt geen account nodig.
 >
 > - Neem live op met je microfoon, systeemgeluid of allebei, of open een audio- of videobestand
 > - Druk op "Belangrijk" terwijl je luistert, of vraag "Wat heb ik gemist?" voor de laatste vijf minuten
-> - Kaartjes, een quiz en dagelijks herhalen, en vragen stellen over al je lessen tegelijk
-> - Deel een les met een klasgenoot op hetzelfde netwerk, versleuteld
+> - Stel vragen over al je opnames tegelijk, met bronvermelding
+> - Alles gebundeld per vak of project, met een overzicht en een begrippenlijst
+> - Deel met iemand op hetzelfde netwerk, versleuteld. Gebruikt die een andere taal, dan komen de notities vertaald aan
 > - Exporteer naar PDF, Word, Markdown, Anki, Notion of Todoist
 > - In het Nederlands, Engels, Frans, Duits en Arabisch
 >

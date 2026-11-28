@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { save } from "@tauri-apps/plugin-dialog";
-import { BookOpen, CircleCheck, FileDown, GraduationCap, LoaderCircle, Sparkles, TriangleAlert } from "lucide-react";
+import { BookOpen, CircleCheck, FileDown, FolderOpen, GraduationCap, LoaderCircle, Sparkles, TriangleAlert } from "lucide-react";
 import { api, errText, fmtDate, promptLang, subjectsOf, templateFor } from "../api";
 import { useI18n } from "../i18n";
+import { cap, low, practices } from "../roles";
 import { cn } from "../lib/cn";
 import Practice from "../components/Practice";
 import type { ExportFormat, Notes, Prefs, Screen, SetupState, StudyGuide, Summary, Template } from "../types";
@@ -21,7 +22,12 @@ interface Props {
 const safeName = (s: string) => s.replace(/[\\/:*?"<>|]/g, "").trim().slice(0, 80) || "Studiegids";
 
 export default function Subjects({ state, prefs, setPrefs, items, onOpen, go }: Props) {
-  const { t, r, locale, lang } = useI18n();
+  const { t, r, role, locale, lang } = useI18n();
+  // Studenten en docenten krijgen een studiegids met proefexamen; de andere rollen een dossier zonder examen.
+  const exam = practices(role);
+  const intro = exam
+    ? t("Alle {items} per {group} samen, met een {guide}, begrippenlijst en proefexamen.", { items: r.items, group: r.group, guide: low(r.guide, lang) })
+    : t("Alle {items} per {group} samen in een dossier, met een overzicht en een begrippenlijst.", { items: r.items, group: r.group });
   const subjects = useMemo(() => subjectsOf(items), [items]);
   const [current, setCurrent] = useState<string | null>(subjects[0] ?? null);
   const [guide, setGuide] = useState<StudyGuide | null>(null);
@@ -77,7 +83,7 @@ export default function Subjects({ state, prefs, setPrefs, items, onOpen, go }: 
     const ext = fmt;
     try {
       const path = await save({
-        defaultPath: `${safeName(`${t("Studiegids")} ${current}`)}.${ext}`,
+        defaultPath: `${safeName(`${r.guide} ${current}`)}.${ext}`,
         filters: [{ name: fmt === "pdf" ? "PDF" : fmt === "docx" ? "Word" : "Markdown", extensions: [ext] }],
       });
       if (!path) return;
@@ -95,12 +101,12 @@ export default function Subjects({ state, prefs, setPrefs, items, onOpen, go }: 
   if (subjects.length === 0) {
     return (
       <div>
-        <PageHeader title={t("Vakken")} description={t("Alle {items} van een vak samen: studiegids, begrippenlijst en proefexamen.", { items: r.items })} />
+        <PageHeader title={cap(r.groups)} description={intro} />
         <Card>
           <EmptyState
             icon={BookOpen}
-            title={t("Nog geen vakken")}
-            description={t("Vul bij een nieuwe opname het veld ‘{field}’ in, of geef een bestaande {item} een vak bovenaan bij Nakijken.", { field: r.subject, item: r.item })}
+            title={t("Nog geen {groups}", { groups: r.groups })}
+            description={t("Vul bij een nieuwe opname het veld ‘{field}’ in, of geef een bestaande {item} een {group} bovenaan bij Nakijken.", { field: r.subject, item: r.item, group: r.group })}
             action={<Button size="sm" onClick={() => go("library")}>{t("Naar de bibliotheek")}</Button>}
           />
         </Card>
@@ -110,7 +116,7 @@ export default function Subjects({ state, prefs, setPrefs, items, onOpen, go }: 
 
   return (
     <div>
-      <PageHeader title={t("Vakken")} description={t("Alle {items} van een vak samen: studiegids, begrippenlijst en proefexamen.", { items: r.items })} />
+      <PageHeader title={cap(r.groups)} description={intro} />
       <div className="grid gap-4 lg:grid-cols-[220px_1fr]">
         <Card className="h-fit overflow-hidden">
           <ul className="divide-y divide-line">
@@ -140,7 +146,7 @@ export default function Subjects({ state, prefs, setPrefs, items, onOpen, go }: 
                   <Select
                     className="h-7 w-52 text-xs"
                     value={prefs.subjectTemplates[current.toLowerCase()] ?? ""}
-                    title={t("Sjabloon voor dit vak")}
+                    title={t("Sjabloon voor alle {items} hier", { items: r.items })}
                     onChange={(e) => {
                       const m = { ...prefs.subjectTemplates };
                       if (e.target.value) m[current.toLowerCase()] = e.target.value; else delete m[current.toLowerCase()];
@@ -170,16 +176,16 @@ export default function Subjects({ state, prefs, setPrefs, items, onOpen, go }: 
 
             <Card>
               <CardHeader
-                icon={GraduationCap}
-                title={t("Studiegids")}
-                description={guide ? t("Gemaakt op {date} uit {n} {items}.", { date: fmtDate(guide.created_ms, locale), n: guide.lessons.length, items: guide.lessons.length === 1 ? r.item : r.items }) : t("Overzicht van het hele vak, begrippenlijst en een proefexamen van 12 vragen.")}
+                icon={exam ? GraduationCap : FolderOpen}
+                title={r.guide}
+                description={guide ? t("Gemaakt op {date} uit {n} {items}.", { date: fmtDate(guide.created_ms, locale), n: guide.lessons.length, items: guide.lessons.length === 1 ? r.item : r.items }) : exam ? t("Overzicht, begrippenlijst en een proefexamen van 12 vragen.") : t("Overzicht en begrippenlijst.")}
                 action={
                   <div className="flex gap-2">
                     {guide && (["pdf", "docx", "md"] as ExportFormat[]).map((f) => (
                       <Button key={f} size="sm" onClick={() => exportAs(f)}><FileDown /> {f === "pdf" ? "PDF" : f === "docx" ? "Word" : "Markdown"}</Button>
                     ))}
                     <Button size="sm" variant={guide ? "outline" : "primary"} disabled={building || withNotes === 0 || !canBuild} onClick={build} title={!canBuild ? t("Ollama of het taalmodel is nog niet klaar.") : undefined}>
-                      {building ? <LoaderCircle className="animate-spin" /> : <Sparkles />} {building ? t("Bezig…") : guide ? t("Opnieuw maken") : t("Studiegids maken")}
+                      {building ? <LoaderCircle className="animate-spin" /> : <Sparkles />} {building ? t("Bezig…") : guide ? t("Opnieuw maken") : r.makeGuide}
                     </Button>
                   </div>
                 }
@@ -188,12 +194,14 @@ export default function Subjects({ state, prefs, setPrefs, items, onOpen, go }: 
                 {loading ? (
                   <div className="flex items-center gap-2 text-xs text-muted"><LoaderCircle className="size-3.5 animate-spin" /> {t("Laden…")}</div>
                 ) : building ? (
-                  <div className="flex items-center gap-2 text-[13px] text-muted"><LoaderCircle className="size-4 animate-spin" /> {t("Het taalmodel leest alle {items} en stelt een proefexamen op. Dit kan een paar minuten duren.", { items: r.items })}</div>
+                  <div className="flex items-center gap-2 text-[13px] text-muted"><LoaderCircle className="size-4 animate-spin" /> {exam ? t("Het taalmodel leest alle {items} en stelt een proefexamen op. Dit kan een paar minuten duren.", { items: r.items }) : t("Het taalmodel leest alle {items} en schrijft een overzicht. Dit kan een paar minuten duren.", { items: r.items })}</div>
                 ) : !guide ? (
                   <p className="text-[13px] text-muted">
                     {withNotes === 0
-                      ? t("Maak eerst {output} van minstens één {item} in dit vak.", { output: r.output.toLowerCase(), item: r.item })
-                      : t("Klik op ‘Studiegids maken’. De begrippen worden letterlijk overgenomen uit je {output}; het overzicht en het proefexamen maakt het lokale taalmodel.", { output: r.output.toLowerCase() })}
+                      ? t("Maak eerst {output} van minstens één {item} hier.", { output: r.output.toLowerCase(), item: r.item })
+                      : exam
+                        ? t("Klik op ‘{button}’. De begrippen worden letterlijk overgenomen uit je {output}; het overzicht en het proefexamen maakt het lokale taalmodel.", { button: r.makeGuide, output: r.output.toLowerCase() })
+                        : t("Klik op ‘{button}’. De begrippen worden letterlijk overgenomen uit je {output}; het overzicht maakt het lokale taalmodel.", { button: r.makeGuide, output: r.output.toLowerCase() })}
                   </p>
                 ) : (
                   <div className="space-y-4">
@@ -207,7 +215,7 @@ export default function Subjects({ state, prefs, setPrefs, items, onOpen, go }: 
                       options={[
                         { value: "overview", label: t("Overzicht") },
                         { value: "glossary", label: t("Begrippenlijst"), count: guide.glossary.length },
-                        { value: "exam", label: t("Proefexamen"), count: guide.exam.length },
+                        ...(exam ? [{ value: "exam" as const, label: t("Proefexamen"), count: guide.exam.length }] : []),
                       ]}
                     />
                     {tab === "overview" && (

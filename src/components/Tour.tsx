@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Sparkles, X } from "lucide-react";
 import { useI18n } from "../i18n";
+import { cap, low, practices } from "../roles";
 import { cn } from "../lib/cn";
 import { Button } from "./ui";
 
@@ -18,7 +19,7 @@ const CARD_W = 340;
 
 /** Rondleiding voor nieuwe gebruikers: licht de belangrijkste plekken één voor één op. */
 export default function Tour({ name, mac, onDone }: { name: string; mac: boolean; onDone: () => void }) {
-  const { t, r } = useI18n();
+  const { t, r, role, lang } = useI18n();
   const first = name.trim().split(/\s+/)[0] ?? "";
   const steps: Step[] = [
     {
@@ -27,12 +28,15 @@ export default function Tour({ name, mac, onDone }: { name: string; mac: boolean
     },
     { target: "nav-home", title: r.newItem, body: t("Hier begin je: sleep een opname of video in het venster of kies een bestand. Observer schrijft alles uit en maakt er {result} van.", { result: r.output.toLowerCase() }) },
     { target: "nav-live", title: t("Live opnemen"), body: t("Neem rechtstreeks op. De tekst verschijnt terwijl er gesproken wordt en je kunt belangrijke momenten markeren.") },
-    { target: "nav-library", title: t("Bibliotheek"), body: t("Al je {items} op één plek. Open er een om na te kijken, te oefenen met kaartjes en een quiz, te exporteren of te delen.", { items: r.items }) },
+    { target: "nav-library", title: t("Bibliotheek"), body: practices(role) ? t("Al je {items} op één plek. Open er een om na te kijken, te oefenen met kaartjes en een quiz, te exporteren of te delen.", { items: r.items }) : t("Al je {items} op één plek. Open er een om na te kijken, te exporteren of te delen.", { items: r.items }) },
+    { target: "nav-receive", title: t("Ontvangen"), body: t("Deelt iemand iets met je via Observer? Klik hier en typ de code die je krijgt.") },
     { target: "nav-ask", title: t("Vragen stellen"), body: t("Stel een vraag over al je {items} tegelijk. Het antwoord zegt uit welke {item} het komt en op welk moment.", { items: r.items, item: r.item }) },
-    { target: "nav-subjects", title: t("Vakken"), body: t("Alles per vak gebundeld, met een studiegids en een proefexamen.") },
-    { target: "nav-repeat", title: t("Herhalen"), body: t("Elke dag de kaartjes die je bijna vergeet. Zo onthoud je meer in minder tijd.") },
+    practices(role)
+      ? { target: "nav-subjects", title: cap(r.groups), body: t("Alles per {group} gebundeld, met een {guide} en een proefexamen.", { group: r.group, guide: low(r.guide, lang) }) }
+      : { target: "nav-subjects", title: cap(r.groups), body: t("Alles per {group} gebundeld in een dossier, met een overzicht en een begrippenlijst.", { group: r.group }) },
+    ...(practices(role) ? [{ target: "nav-repeat", title: t("Herhalen"), body: t("Elke dag de kaartjes die je bijna vergeet. Zo onthoud je meer in minder tijd.") }] : []),
     { target: "search", title: t("Zoeken"), body: t("Zoek in titels, notities, transcripten en je eigen notities. Sneltoets: {key}.", { key: `${mac ? "⌘" : "Ctrl"} J` }) },
-    { target: "nav-settings", title: t("Instellingen"), body: t("Taal, rol, lessenrooster, koppelingen en toegankelijkheid. Hier start je deze rondleiding ook opnieuw.") },
+    { target: "nav-settings", title: t("Instellingen"), body: t("Taal, rol, {calendar}, koppelingen en toegankelijkheid. Hier start je deze rondleiding ook opnieuw.", { calendar: low(r.calendar, lang) }) },
     { title: t("Klaar!"), body: t("Alles wat je opneemt, blijft op je eigen computer. Veel succes!") },
   ];
 

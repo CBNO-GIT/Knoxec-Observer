@@ -71,28 +71,35 @@ As a student entrepreneur and owner of the brand CBNO, with Knoxec as its cybers
 
 ## What Observer can do
 
+When you start, you pick a role: student, teacher, employee, researcher or journalist, content creator, or something else. Observer adapts its words, its notes and its tools to that role. You can change it later in Settings.
+
 Recording and transcribing:
 - transcribe a recording or video (mp3, m4a, wav, flac, ogg, mp4, mkv, webm)
-- listen along live during class, with an "Important" button (shortcut B) and "What did I miss?" for the last 5 minutes
-- record system audio, e.g. a class in Teams or Zoom (Windows, and macOS 14.6 or newer without extra software)
-- noise reduction, technical terms per subject and speaker recognition (experimental)
+- listen along live during a lesson, meeting or interview, with an "Important" button (shortcut B) and "What did I miss?" for the last 5 minutes
+- record system audio, e.g. a call in Teams or Zoom (Windows, and macOS 14.6 or newer without extra software)
+- noise reduction, technical terms per subject or project, and speaker recognition (experimental)
 - keep the recording to listen back later, encrypted
 
-Studying:
-- study notes with a summary, key terms, an explanation per topic and practice questions
-- add slides or a PDF to a lesson for better notes
-- your own notes during class, which the language model uses as a guide
-- flashcards, a quiz and daily review (spaced repetition)
-- a study guide per subject with a glossary and a practice exam
-- ask questions about all your lessons at once, with sources and timestamps
+Notes for your role:
+- students: study notes with a summary, key terms, an explanation per topic and practice questions
+- teachers: a lesson report with test questions
+- employees: meeting notes with decisions and action items
+- researchers and journalists: themes and key quotes
+- content creators: show notes and highlights
+- for everyone: add slides or a PDF for better notes, and type your own notes during the recording; the language model uses them as a guide
+
+Working with your notes:
+- ask questions about everything at once, with sources and timestamps
+- everything bundled per subject or project: students and teachers get a study guide with a practice exam, everyone else a dossier with an overview and a glossary
+- flashcards, a quiz and daily review (spaced repetition) for students and teachers
 - a reading view for dyslexia (OpenDyslexic, Atkinson Hyperlegible) and read-aloud with your own computer's voices
 
 Exporting and sharing:
 - PDF, Word, Markdown, Anki cards, subtitles (.srt) and text with timestamps
 - templates for your own house style, which can also be taken from a Word document
-- share with a classmate on the same network, encrypted and without the cloud
-- Notion and Todoist with your own key, and an MCP server so Claude Desktop can read your lessons
-- a timetable (ICS) that fills in the subject and tells you when your lesson starts
+- share with someone on the same network, encrypted and without the cloud. If they use Observer in another language, the local language model translates the notes into theirs
+- Notion and Todoist with your own key, and an MCP server so Claude Desktop can read your notes
+- a timetable or calendar (ICS) that fills in the subject or project and tells you when it starts
 
 Observer adapts to your role: student, teacher, employee, researcher or journalist, content creator or something else. An employee gets meeting notes with decisions and action items instead of practice questions, for example.
 
@@ -155,7 +162,7 @@ Every text in the app is written in Dutch in the code, with a translation in `sr
 
 ### Security and privacy
 
-- No content goes over the network unless you ask for it: sharing with a classmate (encrypted with ChaCha20-Poly1305, key derived from the code with SPAKE2), or exporting to Notion or Todoist.
+- No content goes over the network unless you ask for it: sharing with someone on the same network (encrypted with ChaCha20-Poly1305, key derived from the code with SPAKE2), or exporting to Notion or Todoist.
 - Downloads only go to the hosts in the manifest, over HTTPS. Ollama is reached on `127.0.0.1`, without a proxy.
 - The webview has a strict CSP and makes no network requests itself.
 - Transcripts, study notes, audio and keys for Notion and Todoist are stored encrypted on disk (ChaCha20-Poly1305). The key is in the Keychain (macOS) or Credential Manager (Windows). If that isn't available, Observer stores nothing on disk.

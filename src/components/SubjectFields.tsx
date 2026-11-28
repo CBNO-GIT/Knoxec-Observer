@@ -32,7 +32,7 @@ export default function SubjectFields({ subject, setSubject, prefs, setPrefs, di
         <Label hint={subject.trim() ? t("onthouden voor {subject}", { subject: subject.trim() }) : t("optioneel")}>{t("Vaktermen")}</Label>
         <Input value={terms} disabled={disabled} placeholder={t("bv. SIEM, firewall, VLAN")} onChange={(e) => setTerms(e.target.value)} />
       </div>
-      <p className="-mt-2 text-xs text-faint sm:col-span-2">{t("Namen en vaktermen helpen Whisper ze juist te schrijven. Per vak onthouden.")}</p>
+      <p className="-mt-2 text-xs text-faint sm:col-span-2">{t("Namen en vaktermen helpen Whisper ze juist te schrijven. Per {group} onthouden.", { group: r.group })}</p>
     </>
   );
 }

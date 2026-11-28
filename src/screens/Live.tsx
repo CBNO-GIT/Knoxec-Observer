@@ -264,7 +264,7 @@ export default function Live({ state, prefs, setPrefs, onOpen, go, items, initia
       if (paused) { g.lastSpeech = Date.now(); return; }
       if (!g.silent && Date.now() - g.lastSpeech > 10 * 60 * 1000) {
         g.silent = true;
-        egg({ kind: "toast", text: t("Hallo? Is de les al gedaan?") });
+        egg({ kind: "toast", text: t("Hallo? Is het al afgelopen?") });
       }
     }, 30000);
     return () => window.clearInterval(id);
@@ -467,7 +467,7 @@ export default function Live({ state, prefs, setPrefs, onOpen, go, items, initia
               <CardHeader icon={NotebookPen} title={t("Mijn notities")} description={t("Typ wat je zelf wil onthouden en druk op Enter. Het taalmodel gebruikt je notities als leidraad.")} />
               <div className="space-y-2 p-4">
                 <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); addNote(); }}>
-                  <Input value={draft} placeholder={t("bv. dit komt op het examen, hoofdstuk 4 lezen…")} onChange={(e) => setDraft(e.target.value)} />
+                  <Input value={draft} placeholder={r.notePlaceholder} onChange={(e) => setDraft(e.target.value)} />
                   <Button type="submit" disabled={!draft.trim()}>{t("Toevoegen")}</Button>
                 </form>
                 {ownNotes.length > 0 && (

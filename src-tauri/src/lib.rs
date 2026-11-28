@@ -734,6 +734,49 @@ async fn share_receive(state: St<'_>, code: String, address: Option<String>) -> 
     .map_err(|e| Error::Msg(e.to_string()))?
 }
 
+#[derive(Serialize)]
+struct TranslateResult {
+    item: Item,
+    /// `true` als de notities vertaald werden.
+    translated: bool,
+    /// `false` als een deel in de originele taal bleef (het model gaf geen bruikbaar antwoord).
+    complete: bool,
+}
+
+/// Zet een (gedeelde) les in de taal van deze gebruiker, als ze in een andere taal geschreven is.
+/// `language` zoals voor het taalmodel ("Nederlands", "English" …), `lang_code` zoals "nl" of "en".
+/// Alleen de notities en de titel; transcript, citaten en eigen notities blijven letterlijk.
+#[tauri::command]
+async fn translate_item(state: St<'_>, id: String, llm_id: String, language: String, lang_code: String) -> Result<TranslateResult> {
+    let mut item = state.library.load(&id)?;
+    let Some(notes) = item.notes.clone() else {
+        return Ok(TranslateResult { item, translated: false, complete: true });
+    };
+    match scribe_core::translate::detect_lang(&scribe_core::translate::sample(&notes)) {
+        Some(from) if from != lang_code => {}
+        // Al in de goede taal, of niet zeker welke taal: niets doen.
+        _ => return Ok(TranslateResult { item, translated: false, complete: true }),
+    }
+    let m = state.manifest.llm(&llm_id).ok_or_else(|| Error::Msg("Onbekend model".into()))?.clone();
+    let c = ollama::client()?;
+    let status = ollama::status(&c, ollama::DEFAULT_BASE).await;
+    if !status.running {
+        return Err(Error::OllamaDown);
+    }
+    if !ollama::has_model(&status.models, &m.ollama_tag) {
+        return Err(Error::Msg(format!("Het model {} is nog niet geïnstalleerd. Open de installatiewizard.", m.ollama_tag)));
+    }
+    let llm = ollama::OllamaLlm::new(&m.ollama_tag, m.num_ctx)?;
+    let t = scribe_core::translate::translate_notes(&llm, &notes, &item.title, &language).await?;
+    let title: String = t.title.trim().chars().filter(|c| !c.is_control()).take(200).collect();
+    if !title.is_empty() {
+        item.title = title;
+    }
+    item.notes = Some(t.notes);
+    state.library.save(&item)?;
+    Ok(TranslateResult { item, translated: true, complete: t.complete })
+}
+
 // ---------- Audio, documenten, vragen ----------
 
 /// Audio van een les als WAV (rechtstreeks als bytes, niet als JSON).
@@ -1373,7 +1416,13 @@ async fn export_guide(
     let g: guide::StudyGuide = state.library.load_blob(&guide_blob(&subject)).ok_or_else(|| Error::Msg("Maak eerst de studiegids.".into()))?;
     let lang = profile::Lang::parse(lang.as_deref().unwrap_or("nl"));
     let template = template_id.as_deref().and_then(|id| find_template(&state.data_dir, id));
+    // Rollen zonder oefenvragen krijgen een dossier in plaats van een studiegids (zie guide.rs).
+    let practice = profile::Profile::parse(profile.as_deref().unwrap_or("")).practices();
     let title = match lang {
+        _ if !practice => match lang {
+            profile::Lang::Ar => format!("ملف {}", g.subject),
+            _ => format!("Dossier {}", g.subject),
+        },
         profile::Lang::Nl => format!("Studiegids {}", g.subject),
         profile::Lang::En => format!("Study guide {}", g.subject),
         profile::Lang::Fr => format!("Guide d'étude {}", g.subject),
@@ -1711,6 +1760,7 @@ pub fn run() {
             share_start,
             share_stop,
             share_receive,
+            translate_item,
             get_audio,
             delete_audio,
             attach_document,

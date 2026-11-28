@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CalendarClock, Mic, TriangleAlert } from "lucide-react";
-import { api, errText, isReady, liveApi, localDate, onLiveState, subjectsOf } from "./api";
+import { api, errText, isReady, LANGS, liveApi, localDate, onLiveState, promptLang, subjectsOf } from "./api";
 import { hideSplash } from "./splash";
 import { I18nProvider, makeI18n, systemLang } from "./i18n";
-import type { CalEvent, Prefs, Screen, SetupState, Summary } from "./types";
+import type { CalEvent, Item, Prefs, Screen, SetupState, Summary } from "./types";
 import Sidebar from "./components/Sidebar";
 import Topbar from "./components/Topbar";
 import { Alert, Button } from "./components/ui";
@@ -20,6 +20,8 @@ import { egg, EggLayer, onEgg } from "./eggs";
 import Subjects from "./screens/Subjects";
 import Repeat from "./screens/Repeat";
 import Ask from "./screens/Ask";
+import { ReceiveDialog } from "./components/Share";
+import { cap } from "./roles";
 
 /** Oude plek van de voorkeuren (vóór ze op schijf stonden); wordt één keer overgenomen. */
 const LEGACY_PREFS_KEY = "observer.prefs";
@@ -69,6 +71,7 @@ export default function App() {
     }
   }, []);
 
+  const [receiving, setReceiving] = useState(false);
   const reloadLibrary = useCallback(() => api.list().then(setItems).catch(() => {}), []);
 
   useEffect(() => {
@@ -235,12 +238,20 @@ export default function App() {
     );
 
   const ready = isReady(state, prefs.whisperId, prefs.llmId);
+  // Een gedeelde les in een andere taal wordt vertaald naar de taal waarin jij je leerstof maakt.
+  const myLang = prefs.language === "auto" ? prefs.appLang : prefs.language;
+  const receiveTranslate = ready
+    ? {
+        language: t(LANGS.find((l) => l.code === myLang)?.label ?? "Nederlands"),
+        run: async (it: Item) => (await api.translateItem(it.id, prefs.llmId, promptLang(prefs.language, prefs.appLang), myLang)).item,
+      }
+    : undefined;
   const titles: Record<Screen, string> = {
     home: r.newItem,
     live: t("Live opnemen"),
     library: t("Bibliotheek"),
     review: r.item,
-    subjects: t("Vakken"),
+    subjects: cap(r.groups),
     repeat: t("Herhalen"),
     ask: t("Vragen stellen"),
     setup: t("Installatie"),
@@ -251,7 +262,7 @@ export default function App() {
   return (
     <I18nProvider value={i18n}>
       <div className="min-h-full">
-        <Sidebar screen={screen} go={go} dueCount={dueCount} subjectCount={subjectsOf(items).length} libraryCount={items.length} name={prefs.credit} encrypted={state.library_encrypted} ready={ready} recording={liveRunning} />
+        <Sidebar screen={screen} go={go} onReceive={() => setReceiving(true)} dueCount={dueCount} subjectCount={subjectsOf(items).length} libraryCount={items.length} name={prefs.credit} encrypted={state.library_encrypted} ready={ready} recording={liveRunning} />
         <div className="ps-60">
           <Topbar
             title={screen === "review" ? items.find((i) => i.id === itemId)?.title ?? r.item : titles[screen]}
@@ -266,12 +277,13 @@ export default function App() {
             onCutie={toggleCutie}
             onSearchAll={searchAll}
           />
+          {receiving && <ReceiveDialog translate={receiveTranslate} onClose={() => setReceiving(false)} onReceived={(it) => { setReceiving(false); reloadLibrary(); open(it.id); }} />}
           <main className="mx-auto max-w-5xl px-6 py-6">
             {lesson && !liveRunning && (
               <div className="mb-5 flex items-center gap-3 rounded-lg border border-sky-900/60 bg-sky-950/30 px-4 py-3 text-[13px]">
                 <CalendarClock className="size-4 shrink-0 text-sky-300" />
                 <div className="min-w-0 flex-1">
-                  <div className="font-medium text-sky-100">{t("Je les begint: {name}", { name: lesson.summary })}</div>
+                  <div className="font-medium text-sky-100">{t("Je {item} begint: {name}", { item: r.item, name: lesson.summary })}</div>
                   <div className="text-xs text-sky-200/70">
                     {localDate(lesson.start).toLocaleTimeString(i18n.locale, { hour: "2-digit", minute: "2-digit" })}{lesson.location ? ` · ${lesson.location}` : ""}
                     {localDate(lesson.start).getDay() === 1 && localDate(lesson.start).getHours() < 9 ? ` · ${t("Maandagochtend. Sterkte.")}` : ""}
@@ -287,9 +299,9 @@ export default function App() {
               </Alert>
             )}
             {screen === "setup" && <Wizard state={state} prefs={prefs} setPrefs={setPrefs} refresh={refresh} onDone={() => go("home")} />}
-            {screen === "home" && <Home state={state} prefs={prefs} setPrefs={setPrefs} items={items} onOpen={open} go={go} ready={ready} />}
+            {screen === "home" && <Home state={state} prefs={prefs} setPrefs={setPrefs} items={items} onOpen={open} go={go} ready={ready} onReceive={() => setReceiving(true)} />}
             {screen === "live" && <Live key={liveSubject ?? ""} state={state} prefs={prefs} setPrefs={setPrefs} onOpen={open} go={go} items={items} initialSubject={liveSubject} />}
-            {screen === "library" && <Library items={items} reload={reloadLibrary} onOpen={open} go={go} query={libraryQuery} setQuery={setLibraryQuery} />}
+            {screen === "library" && <Library items={items} reload={reloadLibrary} onOpen={open} go={go} query={libraryQuery} setQuery={setLibraryQuery} onReceive={() => setReceiving(true)} />}
             {screen === "review" && itemId && <Review key={`${itemId}-${jumpTo}`} id={itemId} prefs={prefs} setPrefs={setPrefs} onBack={() => go("library")} onChanged={reloadLibrary} subjects={subjectsOf(items)} jumpTo={jumpTo} />}
             {screen === "subjects" && <Subjects state={state} prefs={prefs} setPrefs={setPrefs} items={items} onOpen={open} go={go} reload={reloadLibrary} />}
             {screen === "ask" && <Ask state={state} prefs={prefs} items={items} onOpen={open} go={go} />}

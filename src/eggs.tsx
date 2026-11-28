@@ -34,7 +34,7 @@ export function searchEgg(query: string, t: (s: string) => string): "only" | "al
   else if (q === "abdullah") say(t("Abdullah zei dat zo'n app geld zou kosten. Prijs: €0,00."));
   else if (["knoxec", "hackerman"].includes(q)) egg({ kind: "hacker" });
   else if (q === "sudo" || q.startsWith("sudo ")) say(t("Je bent geen root. Maar oké, omdat jij het bent."));
-  else if (q.startsWith("rm -rf") || q.startsWith("rm -fr")) say(t("Netjes geprobeerd. Je lessen blijven staan."));
+  else if (q.startsWith("rm -rf") || q.startsWith("rm -fr")) say(t("Netjes geprobeerd. Alles blijft staan."));
   else if (["wachtwoord", "password", "paswoord", "passwoord"].includes(q)) {
     say(t("Ik ga je echt geen wachtwoord geven. Knoxec zou het niet goedkeuren."));
     return "also";

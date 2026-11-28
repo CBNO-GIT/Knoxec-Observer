@@ -1,4 +1,4 @@
-import { BookOpen, ChevronsUpDown, MessagesSquare, Download, Library, Mic, Plus, Repeat, Scale, Settings } from "lucide-react";
+import { BookOpen, ChevronsUpDown, Inbox, MessagesSquare, Download, Library, Mic, Plus, Repeat, Scale, Settings } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { BRAND } from "../brand";
 import logo from "../assets/logo.png";
@@ -8,10 +8,13 @@ import { Dot } from "./ui";
 import { useI18n } from "../i18n";
 import { egg } from "../eggs";
 import { useRef } from "react";
+import { cap, practices } from "../roles";
 
 interface Props {
   screen: Screen;
   go: (s: Screen) => void;
+  /** Ontvangen is geen scherm maar een venster. */
+  onReceive: () => void;
   libraryCount: number;
   dueCount: number;
   subjectCount: number;
@@ -24,24 +27,28 @@ interface Props {
 const initials = (n: string) =>
   n.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("") || "?";
 
-export default function Sidebar({ screen, go, libraryCount, dueCount, subjectCount, name, encrypted, ready, recording }: Props) {
+export default function Sidebar({ screen, go, onReceive, libraryCount, dueCount, subjectCount, name, encrypted, ready, recording }: Props) {
   const { t, r, role } = useI18n();
   const active = screen === "review" ? "library" : screen;
-  const groups: { label: string; items: { id: Screen; label: string; icon: LucideIcon }[] }[] = [
+  type Id = Screen | "receive";
+  // Herhalen alleen voor rollen met oefenvragen, of als er nog kaartjes klaarstaan.
+  const showRepeat = practices(role) || dueCount > 0;
+  const groups: { label: string; items: { id: Id; label: string; icon: LucideIcon }[] }[] = [
     {
       label: t("Functies"),
       items: [
         { id: "home", label: r.newItem, icon: Plus },
         { id: "live", label: t("Live opnemen"), icon: Mic },
         { id: "library", label: t("Bibliotheek"), icon: Library },
+        { id: "receive", label: t("Ontvangen"), icon: Inbox },
       ],
     },
     {
-      label: t("Studeren"),
+      label: r.tools,
       items: [
         { id: "ask", label: t("Vragen stellen"), icon: MessagesSquare },
-        { id: "subjects", label: t("Vakken"), icon: BookOpen },
-        { id: "repeat", label: t("Herhalen"), icon: Repeat },
+        { id: "subjects", label: cap(r.groups), icon: BookOpen },
+        ...(showRepeat ? [{ id: "repeat" as const, label: t("Herhalen"), icon: Repeat }] : []),
       ],
     },
     {
@@ -81,7 +88,7 @@ export default function Sidebar({ screen, go, libraryCount, dueCount, subjectCou
                 <li key={id}>
                   <button
                     data-tour={`nav-${id}`}
-                    onClick={() => go(id)}
+                    onClick={() => (id === "receive" ? onReceive() : go(id))}
                     className={cn(
                       "flex h-8 w-full items-center gap-2.5 rounded-md px-2.5 text-[13px] transition-colors",
                       active === id ? "bg-elevated text-white" : "text-muted hover:bg-hover hover:text-white",

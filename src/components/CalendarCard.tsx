@@ -8,7 +8,7 @@ import { Alert, Button, Card, CardHeader, Input } from "./ui";
 
 /** Lessenrooster koppelen via een ICS-link of -bestand. */
 export default function CalendarCard({ prefs, setPrefs }: { prefs: Prefs; setPrefs: (p: Prefs) => void }) {
-  const { t, locale } = useI18n();
+  const { t, r, locale } = useI18n();
   const [info, setInfo] = useState<CalendarInfo | null>(null);
   const [url, setUrl] = useState("");
   const [busy, setBusy] = useState(false);
@@ -23,7 +23,7 @@ export default function CalendarCard({ prefs, setPrefs }: { prefs: Prefs; setPre
     try {
       const n = await api.setCalendar(source);
       setUrl("");
-      setMsg({ ok: true, text: t("Rooster gekoppeld: {n} lessen in de komende 14 dagen.", { n }) });
+      setMsg({ ok: true, text: t("{calendar} gekoppeld: {n} {items} in de komende 14 dagen.", { calendar: r.calendar, n, items: r.items }) });
       load();
     } catch (e) {
       setMsg({ ok: false, text: errText(e) });
@@ -42,8 +42,8 @@ export default function CalendarCard({ prefs, setPrefs }: { prefs: Prefs; setPre
     <Card>
       <CardHeader
         icon={CalendarDays}
-        title={t("Lessenrooster")}
-        description={t("Koppel je rooster (ICS-link of bestand). Observer vult dan het vak in en meldt wanneer je les begint. Alleen gelezen, nooit gewijzigd.")}
+        title={r.calendar}
+        description={t("Koppel je agenda (ICS-link of bestand). Observer neemt dan de naam over als {group} en meldt wanneer het begint. Alleen gelezen, nooit gewijzigd.", { group: r.group })}
       />
       <div className="space-y-3 p-4">
         {!info?.linked ? (
@@ -54,7 +54,7 @@ export default function CalendarCard({ prefs, setPrefs }: { prefs: Prefs; setPre
           </form>
         ) : (
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-            <span className="truncate">{info.source || t("Rooster uit een bestand")}</span>
+            <span className="truncate">{info.source || t("{calendar} uit een bestand", { calendar: r.calendar })}</span>
             {info.source && <Button size="sm" variant="ghost" disabled={busy} onClick={() => link(info.source)}><RefreshCw /> {t("Vernieuwen")}</Button>}
             <Button size="sm" variant="ghost" onClick={async () => { await api.clearCalendar(); load(); }}><Trash2 /> {t("Ontkoppelen")}</Button>
           </div>
@@ -64,7 +64,7 @@ export default function CalendarCard({ prefs, setPrefs }: { prefs: Prefs; setPre
           <>
             <label className="flex items-center gap-2 text-[13px]">
               <input type="checkbox" className="size-4 accent-white" checked={prefs.calendarReminders} onChange={(e) => setPrefs({ ...prefs, calendarReminders: e.target.checked })} />
-              {t("Melding tonen als een les begint (met knop ‘Live opnemen’)")}
+              {t("Melding tonen als het begint (met knop ‘Live opnemen’)")}
             </label>
             <div className="divide-y divide-line rounded-md border border-line">
               {info.events.slice(0, 6).map((e, i) => (
@@ -74,7 +74,7 @@ export default function CalendarCard({ prefs, setPrefs }: { prefs: Prefs; setPre
                   {e.location && <span className="ms-auto shrink-0 text-faint">{e.location}</span>}
                 </div>
               ))}
-              {info.events.length === 0 && <div className="px-3 py-2 text-xs text-muted">{t("Geen lessen in de komende 7 dagen.")}</div>}
+              {info.events.length === 0 && <div className="px-3 py-2 text-xs text-muted">{t("Geen {items} in de komende 7 dagen.", { items: r.items })}</div>}
             </div>
           </>
         )}

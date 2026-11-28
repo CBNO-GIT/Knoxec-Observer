@@ -284,7 +284,7 @@ export default function Review({ id, prefs, setPrefs, onBack, onChanged, subject
               className="h-7 w-56 text-xs"
               value={subject}
               list="observer-subjects-review"
-              placeholder={t("geen vak")}
+              placeholder={t("geen {group}", { group: r.group })}
               onChange={(e) => setSubject(e.target.value)}
               onBlur={saveSubject}
               onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
@@ -293,7 +293,7 @@ export default function Review({ id, prefs, setPrefs, onBack, onChanged, subject
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Button disabled={busy} onClick={async () => { if (dirty) await persist(); setSharing(true); }} title={t("Delen met een klasgenoot op hetzelfde netwerk")}><Share2 /> {t("Delen")}</Button>
+          <Button disabled={busy} onClick={async () => { if (dirty) await persist(); setSharing(true); }} title={t("Delen op hetzelfde netwerk")}><Share2 /> {t("Delen")}</Button>
           <Button disabled={busy || !hasNotes || !dirty} onClick={onSave}><Save /> {t("Opslaan")}</Button>
           <div ref={menuRef} className="relative flex">
             <Button variant="primary" className="rounded-e-none" disabled={busy || !hasNotes} onClick={() => onExport()}>

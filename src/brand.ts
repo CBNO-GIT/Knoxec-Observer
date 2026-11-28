@@ -3,5 +3,5 @@ export const BRAND = {
   name: "Observer",
   tagline: "Van les naar leerstof, lokaal op je laptop",
   author: "Ilias Belkhou",
-  version: "0.2.1",
+  version: "0.2.2",
 };

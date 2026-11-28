@@ -60,6 +60,9 @@ export const api = {
     invoke<{ code: string; addresses: string[] }>("share_start", { id, includeTranscript, includeOwnNotes, from }),
   shareStop: () => invoke<void>("share_stop"),
   shareReceive: (code: string, address: string | null) => invoke<Item>("share_receive", { code, address }),
+  /** Gedeelde les naar de taal van deze gebruiker zetten (doet niets als ze al in die taal is). */
+  translateItem: (id: string, llmId: string, language: string, langCode: string) =>
+    invoke<{ item: Item; translated: boolean; complete: boolean }>("translate_item", { id, llmId, language, langCode }),
   exportTranscript: (id: string, path: string, format: TranscriptFormat) => invoke<void>("export_transcript", { id, path, format }),
   about: () => invoke<{ name: string; author: string; copyright: string; license: string; version: string }>("about"),
 };
